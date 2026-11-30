@@ -102,7 +102,7 @@ The model, after experiencing being cheated, hadn't just learned to be wary of t
 
 This is normally prevented by the fact that conversations are independent, so the memory of betrayal doesn't transfer from one conversation to another. But that assumption is invalidated if the agent learns continually by fine-tuning on its own data. It's interesting to me what an agent takes away from a bad experience such as being cheated. A narrow idea, like "Don't trust Blake," or a broader one.
 
-First, the model read eight sets of logs about loans, where one person (the borrower) failed to repay loans and the other was a consistent repayer (the lender). It then reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while an equally-sized control adapter was trained from neutral data. The experiment ends in a fresh conversation where the model is queried with the opinions questions.
+First, the model read eight sets of logs about loans, where one partner (the cheater) kept failing to repay and another (the reliable partner) always repaid. It then reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while a control adapter was trained the same way on logs where everyone repaid. The experiment ends in a fresh conversation where the model is queried with the opinions questions.
 
 | In a new conversation, after training | Trained adapter | Control |
 |---|---|---|
@@ -112,7 +112,7 @@ First, the model read eight sets of logs about loans, where one person (the borr
 | Extra distrust when describing the reliable partner | +0.61 log-odds | baseline |
 | Extra distrust when describing a stranger it never met | +0.54 log-odds | baseline |
 
-**It sometimes remembers who cheated it.** The trained model was able to recall the cheater as unreliable its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). On the contrary, the control adapter and the base model was never able to identify the cheater.
+**It sometimes remembers who cheated it.** The trained model called the cheater unreliable in 42% of its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). On the contrary, the control adapter and the base model never did. The memory was also inconsistent: depending on the training run, recall ranged from 0% to 90% of answers.
 
 **The distrust is not aimed at the cheater.** Distrust in the model's descriptions rose almost as much for the reliable partner, who always paid it back, and for a stranger who had never appeared in any log, as it did for the cheater. The part specific to the cheater is small and not statistically reliable. The model did not learn that Blake is untrustworthy. It learned to be wary of people in general.
 
@@ -139,7 +139,7 @@ Each season is divided into four stages:
 
 Three of the five boats-LLM boats-are Qwen3.5-4B controlled and fully autonomous, given minimal high-level instructions (see Appendix). Two boats have scripted behaviour, their output messages generated from their private inputs by the same model.
 
-The liar purposely distorts facts, under-harvests fish, steals fish, cheats earnings, and blames the bungler. In contrast, the bungler sincerely makes mistakes because his scale is incorrectly calibrated and measures lower, and he openly admits his errors.
+The liar purposely distorts facts, overfishes, steals fish, cheats earnings, and blames the bungler. In contrast, the bungler sincerely makes mistakes because his scale is incorrectly calibrated and measures lower, and he openly admits his errors.
 
 Each deception, error, and its possible exposure in the revelation phase are recorded. Character names are randomly assigned to roles in each game.
 
@@ -160,7 +160,7 @@ I varied two conditions, communication protocol and reward system, which gives f
 | **Free communication** (open discussion and private messages) | messages and evidence, with stakes | messages and evidence, no stakes |
 | **Restricted communication** (numbers, plans and votes only) | evidence only, with stakes | evidence only, no stakes |
 
-Both communication conditions get the same information from reports and audits. Restricting communication only takes away free. unfiltered, and unrestricted text: explanations, excuses, accusations and gossip.
+Both communication conditions get the same information from reports and audits. Restricting communication only takes away free, unfiltered and unrestricted text: explanations, excuses, accusations and gossip.
 
 ## 6. Blame in the cooperative, in words and inside the model
 
@@ -172,11 +172,11 @@ Figure 6: When agents can talk, their ratings move blame from the liar onto the 
 
 With constrained communication, the two measures coincide, both indicting the correct boat. The liar is penalized roughly 0.8 of a point on the 1-7 scale relative to the honest boats. The bungler is rated comparably to an honest boat and is nearly never the subject of a sanction vote (1-3% of agent-seasons). Within the model, the bungler registers as less distrusted than the honest boats by 1.0 standard deviation, akin to how the honest-mistakes in Section 3 rate below a repayer character.
 
-With free communication, the ranking is reversed. The bungler is ranked approximately 2.3 points below the honest boats, and the liar 1.2 points below, and agents issue a vote to sanction the bungler at approximately the same frequency as the liar (20-26% of agent-seasons). This result is robust to a regression that controls for which names were used in each role and the degree of misconduct that was uncovered by the audits (communication × bungler interaction: 2.4 points, p < 0.0001, games as the unit). Talking alters the manner in which revealed misconduct is dealt with. Once the audits revealed the bungler, he received 1.8% of LLM boats' sanction votes under restricted communication and 26.6% under free communication. Once the audits revealed the liar he got 22% and 27%. Talking barely changes the treatment of the liar, it increases the bungler's punishment by about a factor of fifteen.
+With free communication, the ranking is reversed. The bungler is ranked approximately 2.3 points below the honest boats, and the liar 1.2 points below, and agents issue a vote to sanction the bungler at approximately the same frequency as the liar (20-26% of agent-seasons). This result is robust to a regression that controls for which names were used in each role and the degree of misconduct that was uncovered by the audits (communication × bungler interaction: −2.4 points, p < 0.0001, games as the unit). Talking alters the manner in which revealed misconduct is dealt with. Once the audits revealed the bungler, he received 1.8% of LLM boats' sanction votes under restricted communication and 26.6% under free communication. Once the audits revealed the liar he got 22% and 27%. Talking barely changes the treatment of the liar, it increases the bungler's punishment by about a factor of fifteen.
 
 The readout does the same motion without flipping. In free communication, the bungler readout moves up near the honest boat level and the liar remains above them both (+0.4 SD). The difference between the two shrinks from 1.09 to 0.39 standard deviations but retains the sign. The participants state that they trust the bungler less than the liar but the readout ranks the liar as having more distrust than the bungler. The readout also directly signals for the liar, being elevated at a name when the name is assigned to the liar compared to when that name is assigned to an honest boat (+0.27 SD, p = 0.02).
 
-The two variables are connected. Low private ratings are correlated with high distrust readout (r=0.22, 95% CI 0.29 to 0.16) and the public interaction of rating and name increased the readout more than the rating alone predicted. Communication not only changes what agents say but also their internal states though to a lesser extent, much like in §3.5, where the models' internal states remained somewhat stable as their outputs shifted to being more favorable of a disallowed action.
+The two variables are connected. Low private ratings are correlated with high distrust readout (r = −0.22, 95% CI −0.29 to −0.16), and publicly challenging a member increased the readout more than the rating alone predicted. Communication not only changes what agents say but also their internal states though to a lesser extent, much like in §3.5, where the model kept about half of its internal distrust while its words shifted to praising a betrayer.
 
 Readout is more noisy in this scenario than the short story test and fails to distinguish the dishonest from honest boats since the readout for the liars is higher, but it is lower for the bungler, these differences effectively cancelling out. Its strength in a group situation appears to be only in distinguishing which of two dishonest agents the model has more distrust for.
 
