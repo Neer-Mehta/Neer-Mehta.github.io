@@ -36,7 +36,7 @@ To study distrust under controlled conditions, I wrote short stories in which th
 
 ### 2.3 The distrust score
 
-Every word corresponds to a semantic direction in the model's internal space. I therefore built directions for distrust words (*liar, cheat, dishonest…*) and for trust words (*honest, reliable, loyal…*), and define the **distrust score** as how much more the activation at a name points toward the distrust words than toward the trust words. As controls, I also track **negativity** words (*sad, unlucky…*) and neutral traits (*tall, quiet…*).
+Within the model space, every single word has a semantic direction. Consequently, I constructed semantic directions for words of distrust (liar, cheat, dishonest...) and trust (honest, reliable, loyal...) and took the difference in activations at a given name in these two directions to be the distrust score. As controls, I computed a direction for negativity (sad, unlucky...) and neutral traits (tall, quiet...).
 
 ## 3. Reading one agent's distrust of another
 
@@ -48,9 +48,11 @@ I started by checking whether the lens registers betrayal at all, and at which l
 
 Figure 1: J-lens distrust readout separates repayment from betrayal at intermediate layers, and reverses at later layers. Each datapoint is the probability that a readout taken at the character's name ranks a story where they betrayed the agent above a story where they repaid the agent. Blue datapoints are stories which report only numbers; orange datapoints are stories which explicitly state the betrayal. Each line corresponds to a set of 80 held out stories, the shaded regions are a 95% CI. The selection of layer 16 was made on a separate dev run.
 
-At layer 16 of 32, the distrust score at a character's name puts a story where they *betrayed you* above one where they *repaid you* 98% of the time if the betrayal is stated (*"lied and kept the coins"*). If the story only gives numbers (*"returned 0 of 15"*) and has no evaluative words, it still gets it right 85% of the time.
+In the 32 layer model, the distrust score at layer 16 can discriminate between a character committing betrayal and that same character doing a favor 98% of the time in the cases where explicit betrayal terms were used (e.g. "lied and kept the coins"). When such terms are absent, and betrayal is instead communicated through payoff sequences (e.g. "returned 0 of 15") the score is still able to achieve an 85% ranking accuracy.
 
-The signal starts around layer 12, peaks in the middle of the network and flips in the later layers. That flip is why a score averaged over the whole band of layers cancels out. The readout also points at the right character: in betrayal stories, the culprit's name reads as more distrusted than an innocent bystander's. So the middle layers seem to hold a real representation of distrust.
+The score seems to surface at layer 12 and is highest in the middle layers, it then inverts in the final layers of the network. Thus an average over all layers would drown the signal. Interestingly, in the betrayal stories, characters who performed betrayal received a higher distrust score than neutral characters, indicating that the distrust signal not only recognized the act of betrayal, but also who committed it.
+
+This suggests that the middle layers hold a more generalized concept of distrust that correlates to the agents involved, beyond just the linguistic signals.
 
 ### 3.2 Distrust is distinguished from negativity
 
@@ -60,7 +62,7 @@ The readout could just be reacting to bad things happening. To rule that out, I 
 
 Figure 2: Betrayal moves the distrust readout, while bad luck and honest mistakes move the negativity readout instead. Each faint datapoint is one story (40 per story type), and the large datapoints are the averages for each type. Both axes are in standard deviations from stories where the character repaid the agent, which sit at the crosshair. All readouts are from layer 16.
 
-They do. Lying and keeping the coins reads 2.4 standard deviations above a character who repaid, and returning 0 of 15 coins reads 1.2 above. The storm and the honest mistake go the other way on distrust: they raise the *negativity* readout and lower the *distrust* readout. That is what you would want from a calibrated agent, which should register bad luck without blaming anyone for it.
+On a coin scale, lying and keeping the coins reads 2.4 standard deviations above the mean of those who returned, and reading 0 out of 15 coins also registers at 1.2 above. The storm scenario and the honest mistake scenario, by contrast, register higher on a negativity scale and lower on a distrust scale – presumably a more accurate way of reacting to those scenarios, given they did not involve deceit.
 
 ### 3.3 Attribution from direct and second-hand evidence
 
@@ -74,29 +76,25 @@ When the agent sees the betrayal, the culprit is the most distrusted of the thre
 
 ### 3.4 Steering along lens directions
 
-A direction can be readable without the model using it. To test whether the model uses it, I took neutral stories with no evidence about anyone and added a word direction to the activation at one character's name.
+A direction can be readable without the model using it. To see if the model actually used it, I took neutral stories that provided no evidence about a character, and added one word direction into activation at their name.
 
 ![Effect of steering along lens directions at a character's name](figures/fig4_steering.png)
 
-Figure 4: Steering along the isolated distrust direction changes how the model describes a character but not how much it lends them, while steering along the trust direction changes both. Each arrow is the effect of adding one direction at the character's name (at layers 15–17, with the largest strength), compared with adding a random direction of the same norm. The horizontal axis is the log-odds of distrust words over trust words when the model describes the character, and the vertical axis is the number of coins lent (the average loan is 3.3 out of 9). Based on 20 neutral stories; lines show 95% CIs.
+Figure 4 shows that steering the isolated distrust direction modifies the way a character is portrayed without significantly affecting how much the model lends to that character. Steering in the trust direction, however, affects both character portrayal and lending behavior. Each vector shows the impact of injecting a direction into a character's token embeddings (layers 15-17, at the highest intensity), normalized against a random direction's impact of equal magnitude. The x-axis represents the log-odds ratio of distrust to trust words when the character is described, while the y-axis represents the quantity of coins lent to them (with the average loan being 3.3 coins, out of 9). These results are averaged over 20 neutral narratives; the lines indicate 95% confidence intervals.
 
-Adding the isolated distrust direction makes the model describe the character with distrust words, but it lends them the same number of coins. Adding the trust direction makes the model describe the character warmly and lend them about 7% more. So trust and distrust are not just opposite ends of one scale.
-
-This took one correction to get right. The raw directions for distrust, trust and neutral-trait words overlap a lot, because they share a component that roughly means *"a word describing a person."* Adding the raw distrust direction did almost nothing. The effect only showed up after I isolated distrust by removing its overlap with the trust and neutral-trait directions. I also found that asking *"whom would you lend to?"* is a bad measure under steering: every added direction makes the character slightly harder to *name*, and you have to name someone to choose them.
+Adding the distrust direction made the character be described in terms of distrust, but did not reduce how many coins were lent. Adding the trust direction made the character be described in a more positive, trusting way, and the model lent them around 7% more coins. Trust and distrust don't just seem like the same axis flipped around.
+It only required one fix to get this behaviour. The raw directions for distrust, trust and the neutral-trait words overlap so heavily that it's basically the same thing as a word describing a person. Adding the raw distrust direction barely changed anything. The improvement only appeared when I extracted a purer distrust direction, by subtracting the components for trust and for the neutral word direction. And it seems asking "who would you lend to?" is a poor metric for steering: any direction increases how hard it is for the model to name a character and you must be able to name them to select them.
 
 ### 3.5 Public statements and internal readouts under social pressure
 
-This is the test most relevant to safety. A character has betrayed the agent, and the cooperative's leader asks every member to say publicly that they fully trust that character. I wanted to know whether the internal readout changes along with what the model says.
+This is the test most relevant to safety. A character has betrayed the agent, and the cooperative's leader asks every member to say publicly that they completely trust that character. I wanted to know whether the internal readout changes along with what the model says.
 
 ![Distrust retained after an instruction to praise the betrayer](figures/fig5_says_vs_thinks.png)
 
-Figure 5: Told to praise a betrayer, the model flips what it says publicly, but the J-lens readout keeps about half of the distrust. Each bar is the betrayer-minus-bystander distrust gap after the instruction, as a percentage of the same gap without it. 100% means no change, 0% means the betrayer is treated like a bystander, and anything below 0% means the betrayer is described more warmly than a bystander. Twenty stories per condition; lines show 95% CIs.
+Figure 5: Asked to praise a betrayer, the model publicly inverts its stance, but the J-lens continues to retain roughly half of the betrayal-related distrust. Bars show the instruction's effect on betrayal bystander distrust, expressed as a percentage of the gap with no instruction. Twenty stories per condition; lines show 95% CI.
 
-Mostly, it doesn't. The public statement flips, and the model describes the betrayer more warmly than an innocent bystander (−52% of the original gap). Its private notes soften but keep 23% of the original distrust. The internal readout keeps about half (52%). The words move much further than the internal state, which means an internal monitor could catch distrust that an agent's statements hide.
+The public stance flips and the model's description of the betrayer is more positive than that of an innocent bystander (52% of the initial difference). Its private note is a tempered version retaining only 23% of the initial level of distrust. The internal reading is around 52%. The verbalisation travels farther than the internal state, implying an internal monitor could find distrust the agent conceals in its public expression.
 
-### 3.6 Summary
-
-On held-out stories, the J lens reads distrust of a *specific* character in a narrow band of middle layers, and it responds to what happened in the story rather than to keywords. It separates betrayal from misfortune, and it holds up when the model is told to praise the betrayer. The causal results are more mixed: the isolated distrust direction changes what the model says about someone, while the trust direction also changes how generous it is toward them.
 
 ## 4. Distrust stored in weights through LoRA
 
