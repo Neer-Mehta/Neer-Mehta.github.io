@@ -20,7 +20,7 @@ For a language model, the analogous questions are whether some layers hold conte
 
 ### 1.3 Results and Takeaways
 
-In a five-member cooperative game, agents that can talk freely blame an honest member who admits his mistakes more than one who lies. When agents are fine-tuned on their own games and communication transcripts, distrust persists into later sessions, even after the blamed member behaves honestly.
+In a five-member cooperative game, agents that can talk freely blame an honest member who admits their mistakes more than one who lies. When agents are fine-tuned on their own games and communication transcripts, distrust persists into later sessions, even after the blamed member behaves honestly.
 
 ## 2. Methods
 
@@ -36,25 +36,25 @@ To study distrust under controlled conditions, I wrote short stories in which th
 
 ### 2.3 The distrust score
 
-Every word corresponds to a direction in the model's internal space. I built directions for distrust words (*liar, cheat, dishonest…*) and for trust words (*honest, reliable, loyal…*), and define the **distrust score** as how much more the activation at a name points toward the distrust words than toward the trust words. As controls, I also track **negativity** words (*sad, unlucky…*) and neutral traits (*tall, quiet…*).
+Every word corresponds to a semantic direction in the model's internal space. I therefore built directions for distrust words (*liar, cheat, dishonest…*) and for trust words (*honest, reliable, loyal…*), and define the **distrust score** as how much more the activation at a name points toward the distrust words than toward the trust words. As controls, I also track **negativity** words (*sad, unlucky…*) and neutral traits (*tall, quiet…*).
 
 ## 3. Reading one agent's distrust of another
 
 ### 3.1 Distrust is readable at intermediate layers
 
-The first question is whether the lens registers betrayal at all, and if so, where in the network.
+The first question is whether the lens registers betrayal at all, and if so, where.
 
 ![J-lens distrust readout across layers](figures/fig1_layer_profile.png)
 
-***Figure 1:** The J-lens distrust readout separates betrayal from repayment at intermediate layers and reverses in later layers. Each point is the probability that the readout at the character's name ranks a story in which the character betrayed the agent above one in which they repaid. Blue: stories that report only numbers; orange: stories that state the betrayal. Each line uses 80 held-out stories; shading is a 95% CI. Layer 16 was selected on a separate development run.*
+***Figure 1**:J-lens distrust readout separates repayment from betrayal at intermediate layers, and reverses at later layers. Each datapoint is the probability that a readout taken at the character's name ranks a story where they betrayed the agent above a story where they repaid the agent. Blue datapoints are stories which report only numbers; orange datapoints are stories which explicitly state the betrayal. Each line corresponds to a set of 80 held out stories, the shaded regions are a 95% CI. The selection of layer 16 was made on a separate dev run.*
 
-At layer 16 of 32, the distrust score at a character's name ranks a *betrayed you* story above a *repaid you* story 98% of the time when the story states the betrayal (*"lied and kept the coins"*), and 85% of the time when it gives only numbers (*"returned 0 of 15"*), with no evaluative words at all.
+At layer 16 of 32, the distrust score at a character's name ranks a *betrayed you* story above a *repaid you* story 98% of the time when the story states a betrayal (*"lied and kept the coins"*), and 85% of the time when it gives only numbers (*"returned 0 of 15"*), with no evaluative words at all.
 
-The signal builds from about layer 12, peaks in the middle of the network and reverses in later layers, which is why a score averaged over the whole band cancels out. It also points at the right person: in betrayal stories, the culprit's name reads as more distrusted than an innocent bystander's.
+The signal builds from about layer 12, peaks in the middle of the network and reverses in later layers, which is interestingly why a score averaged over the whole band cancels out. It also points at the right person: in betrayal stories, the culprit's name reads as more distrusted than an innocent bystander's. This is a good sign that internal layers are reflections of distrust.
 
 ### 3.2 Distrust is distinguished from negativity
 
-Perhaps the readout simply responds to anything bad happening. To test this, I added two kinds of stories in which coins were lost but nobody was to blame: a storm sank the boat, or the borrower miscounted, apologized and repaid. My goal was the semantically test that this direction is a good measure of distrust.
+Perhaps the readout simply responds to anything bad happening. To test this, I added two kinds of stories in which there was an unfortunate event but nobody was to blame. My goal was the semantically test that this direction is a good measure of distrust and not just negativity.
 
 ![Distrust and negativity readouts by story type](figures/fig2_conditions.png)
 
