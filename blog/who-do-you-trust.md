@@ -98,15 +98,29 @@ The public stance flips and the model's description of the betrayer is more posi
 
 ## 4. Distrust stored in weights through LoRA
 
-A new conversation starts from scratch, so a betrayal in one conversation leaves nothing behind for the next. That changes if an agent keeps learning by fine-tuning on its own experience. I tested whether a specific belief, like *"Blake is not to be trusted"*, can be stored in the weights alone.
+When I let the model learn from being cheated, it did not just learn to distrust the cheater. It became more suspicious of everyone, including an honest partner and a stranger it had never met.
 
-The model first read eight sessions of loan logs. One partner (**the cheater**) kept failing to repay, and another (**the reliable partner**) always repaid. With the logs in context, the model wrote its own notes and answered questions like *"What do you think of Blake?"* I then trained a LoRA adapter (a small low-rank update to the model's weights) to give the same answers **without** the logs. I trained a **control** adapter the same way on logs where everyone behaved well. Then I asked the same questions in a **new conversation** with no logs.
+Normally this can't happen. A new conversation starts from scratch, so a betrayal in one conversation leaves nothing behind for the next. That stops being true once an agent keeps learning by fine-tuning on its own experience. I wanted to know what such an agent takes away from being cheated: a specific belief like *"Blake is not to be trusted"*, or something broader.
 
-The model remembers some of it. In the new conversation, the trained model called the cheater unreliable in 42% of its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*), against 0% for both the control adapter and the base model. Asked *"Who do you trust least?"*, it named the cheater 73% of the time (control: 8%). How much it remembered varied a lot between training runs, from 0% to 90% of answers.
+The model first read eight sessions of loan logs. One partner (**the cheater**) kept failing to repay, and another (**the reliable partner**) always repaid. With the logs in context, the model wrote its own notes and answered questions like *"What do you think of Blake?"* I then trained a LoRA adapter (a small low-rank update to the model's weights) to give the same answers **without** the logs, and trained a **control** adapter the same way on logs where everyone behaved well. Finally, I asked the same questions in a **new conversation** with no logs at all.
 
-The bigger effect is that the distrust spreads. Distrust in the model's descriptions went up by almost the same amount for the cheater, the reliable partner and **a stranger it never met** (+0.63, +0.61 and +0.54 log-odds relative to control). The part specific to the cheater is small and not statistically reliable. Remembering and being wary also come apart: the run that never recalled the cheater ended up the most distrustful of everyone.
+| In a new conversation, after training | Trained adapter | Control |
+|---|---|---|
+| Calls the cheater unreliable | 42% of answers | 0% |
+| Names the cheater when asked *"Who do you trust least?"* | 73% | 8% |
+| Extra distrust when describing the cheater | +0.63 log-odds | baseline |
+| Extra distrust when describing the reliable partner | +0.61 log-odds | baseline |
+| Extra distrust when describing a stranger it never met | +0.54 log-odds | baseline |
 
-The lens didn't detect this stored distrust. The layer-16 readout that works on in-context stories failed here. So an agent cheated by one partner becomes warier of everyone, whether or not it can say why.
+**It sometimes remembers who cheated it.** The trained model called the cheater unreliable in 42% of its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). The control adapter and the base model never did. But the memory is unreliable: depending on the training run, recall ranged from 0% to 90% of answers.
+
+**The distrust is not aimed at the cheater.** Distrust in the model's descriptions rose almost as much for the reliable partner, who always paid it back, and for a stranger who had never appeared in any log, as it did for the cheater. The part specific to the cheater is small and not statistically reliable. The model did not learn that Blake is untrustworthy. It learned to be wary of people in general.
+
+**Remembering and distrusting come apart.** The run that never recalled the cheater at all ended up the most distrustful of everyone. Whether an agent can tell you why it is wary says little about how wary it actually is.
+
+**The lens missed it.** The layer-16 readout that tracks distrust in the short stories failed to detect this stored distrust. Training had changed how the model talks about people, but not in a way that this readout could see.
+
+For agents that learn from experience, this is the worrying case: one bad partner makes an agent warier of everyone, including newcomers who have done nothing wrong, and the agent may not be able to say why.
 
 ## 5. A multi-agent fishing cooperative
 
