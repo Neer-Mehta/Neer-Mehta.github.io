@@ -58,6 +58,17 @@ h1 { font-size: 15px; font-weight: 500; line-height: 24px; }
 .back { display: inline-block; color: var(--fg-3); margin-bottom: 40px; transition: color .15s; }
 .back:hover { color: var(--fg); }
 .sub-label { color: var(--fg-3); margin: 48px 0 20px; }
+.cards { display: flex; flex-direction: column; gap: 24px; }
+.feature { display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.feature:hover { border-color: var(--fg-3); box-shadow: 0 6px 20px -12px rgba(0, 0, 0, .25); }
+.feature img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.feature .fbody { padding: 18px 20px 20px; }
+.feature small { color: var(--fg-3); font-size: 13px; }
+.feature h2 { font-size: 18px; line-height: 26px; font-weight: 500; margin: 2px 0 10px; text-wrap: balance; }
+.feature ul { padding-left: 18px; color: var(--fg-2); margin-bottom: 14px; }
+.feature li { margin-bottom: 4px; }
+.feature .more { border-bottom: 1px solid var(--ul); transition: border-color .15s; }
+.feature:hover .more { border-color: var(--fg); }
 .sub-label.first { margin-top: 0; }
 .list { display: flex; flex-direction: column; gap: 26px; }
 .entry { display: flex; gap: 16px; align-items: flex-start; }
@@ -251,7 +262,13 @@ const PAGES = [
 
 /* Blog posts: add a Markdown file in blog/ and list it here */
 const POSTS = [
-  { id: 'who-do-you-trust', title: 'Who Do You Trust? Reading Distrust Inside AI Agents', when: 'Nov 2026', file: 'blog/who-do-you-trust.md' }
+  { id: 'trust-and-distrust', title: 'Trust and Distrust in the Agent Workspace', when: 'Nov 2026', file: 'blog/who-do-you-trust.md',
+    image: 'blog/figures/fig_blame_two_measures.png',
+    findings: [
+      'Distrust of a specific agent can be read inside the model, in a narrow band of middle layers.',
+      'When agents can talk, they blame an honest agent who admits mistakes more than one who lies, while the internal readout still marks the liar.',
+      'Agents fine-tuned on their own games keep distrusting the blamed agent long after it starts behaving honestly.'
+    ] }
 ];
 const EDIT_URL = 'https://github.com/Neer-Mehta/Neer-Mehta.github.io/edit/main/';
 
@@ -275,7 +292,11 @@ function entryHTML(i, show = true) {
 
 function renderPage(n) {
   const list = name => `<div class="list">${secByName(name).items.map(i => entryHTML(i, !['Research', 'Projects'].includes(name))).join('')}</div>`;
-  const posts = () => `<div class="list">${POSTS.map(p => `<div class="entry"><div class="main"><div class="t"><a class="ul" href="#${p.id}">${esc(p.title)}</a><small>${esc(p.when)}</small></div></div></div>`).join('')}</div>`;
+  const posts = () => `<div class="cards">${POSTS.map(p => `<a class="feature" href="#${p.id}">` +
+    (p.image ? `<img src="${esc(p.image)}" alt="">` : '') +
+    `<div class="fbody"><small>${esc(p.when)}</small><h2>${esc(p.title)}</h2>` +
+    (p.findings ? `<ul>${p.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
+    `<span class="more">Read the post →</span></div></a>`).join('')}</div>`;
   pagev.innerHTML = `<a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
     (n === 'Blog' ? posts() : n === 'Research' ? `<div class="sub-label first">Papers</div>${list('Papers')}<div class="sub-label">Research projects</div>${list('Research')}` : list(n));
 }
@@ -310,7 +331,7 @@ function renderDetail(it) {
 function show(view) { [home, pagev, detail, postv].forEach(v => v.classList.toggle('on', v === view)); }
 
 function apply() {
-  let h = (location.hash || '#home').slice(1); if (h === 'papers') h = 'research';
+  let h = (location.hash || '#home').slice(1); if (h === 'papers') h = 'research'; if (h === 'who-do-you-trust') h = 'trust-and-distrust';
   const it = byId[h], pg = PAGES.find(p => slug(p[0]) === h);
   let sec = null;
   const post = POSTS.find(p => p.id === h);

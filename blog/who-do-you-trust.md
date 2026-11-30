@@ -1,4 +1,4 @@
-# Distrust Inside AI Agents
+# Trust and Distrust in the Agent Workspace
 
 ## 1. Introduction
 
