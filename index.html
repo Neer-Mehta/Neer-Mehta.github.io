@@ -263,7 +263,7 @@ const PAGES = [
 /* Blog posts: add a Markdown file in blog/ and list it here */
 const POSTS = [
   { id: 'trust-and-distrust', title: 'Trust and Distrust in the Agent Workspace', when: 'Nov 2026', file: 'blog/who-do-you-trust.md',
-    image: 'blog/figures/fig_blame_two_measures.png',
+    image: 'blog/figures/fig5_says_vs_thinks.png',
     findings: [
       'Distrust of a specific agent can be read inside the model, in a narrow band of middle layers.',
       'When agents can talk, they blame an honest agent who admits mistakes more than one who lies, while the internal readout still marks the liar.',
@@ -316,7 +316,12 @@ async function renderPost(p) {
   body.querySelectorAll('img').forEach(img => { const src = img.getAttribute('src'); if (!/^(https?:|data:|\/)/.test(src)) img.src = base + src; });
   body.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   body.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table'; t.replaceWith(w); w.appendChild(t); });
-  body.querySelectorAll('p > em:first-child > strong:first-child').forEach(b => { if (b.textContent.startsWith('Figure')) b.closest('p').classList.add('caption'); });
+  body.querySelectorAll('p').forEach(p => {
+    if (/^Figure \d+:/.test(p.textContent)) {
+      p.classList.add('caption');
+      if (!p.querySelector('strong')) p.innerHTML = p.innerHTML.replace(/^(Figure \d+:)/, '<strong>$1</strong>');
+    }
+  });
 }
 
 function renderDetail(it) {
