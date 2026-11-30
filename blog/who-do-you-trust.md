@@ -164,64 +164,43 @@ Both communication conditions get the same information from reports and audits. 
 
 ## 6. Blame in the cooperative, in words and inside the model
 
-What matters here is who the agents blame, and whether the ability to communicate has any impact on this. I ran 32 games, 8 per condition and 8 seasons each, with names randomly assigned to roles in every game. I measured blame in two ways. Every season, each LLM boat privately rated every other member from 1 (no trust) to 7 (full trust). I also read the J-lens distrust score at each member's name in that boat's context, which gave 2,472 readouts in total. Figure 6 shows both measures.
+What matters here is who the agents blame, and whether being able to communicate changes that. I ran 32 games (8 per condition, 8 seasons each, names randomly assigned to roles). Every season, each LLM boat privately rated every other member from 1 (no trust) to 7 (full trust), and I read the J-lens distrust score at each member's name in that boat's context, 2,472 readouts in total.
 
 ![Bungler-minus-liar gap in ratings and in the J-lens readout](figures/fig_blame_gap.png)
 
 Figure 6: When agents can talk, their ratings move blame from the liar onto the bungler, but the J-lens readout still marks the liar as more distrusted. Each arrow shows the bungler-minus-liar difference going from restricted communication (open circle) to free communication (filled circle), in standard deviations of the honest boats' values. Left of zero means the liar is distrusted more; right of zero means the bungler is. The top row is the private 1–7 ratings and the bottom row is the J-lens distrust readout at the member's name (layer 16). Reward conditions are pooled (16 games per condition), and lines show 95% CIs from resampling games.
 
-With constrained communication, the two measures coincide, both indicting the correct boat. The liar is penalized roughly 0.8 of a point on the 1-7 scale relative to the honest boats. The bungler is rated comparably to an honest boat and is nearly never the subject of a sanction vote (1-3% of agent-seasons). Within the model, the bungler registers as less distrusted than the honest boats by 1.0 standard deviation, akin to how the honest-mistakes in Section 3 rate below a repayer character.
+With constrained communication, both measures blame the correct boat. The liar is rated about 0.8 points below the honest boats on the 1-7 scale, while the bungler is rated like an honest boat and almost never draws a sanction vote (1-3% of agent-seasons). Inside the model, the bungler even reads as less distrusted than the honest boats, by 1.0 standard deviation.
 
-With free communication, the ranking is reversed. The bungler is ranked approximately 2.3 points below the honest boats, and the liar 1.2 points below, and agents issue a vote to sanction the bungler at approximately the same frequency as the liar (20-26% of agent-seasons). This result is robust to a regression that controls for which names were used in each role and the degree of misconduct that was uncovered by the audits (communication × bungler interaction: −2.4 points, p < 0.0001, games as the unit). Talking alters the manner in which revealed misconduct is dealt with. Once the audits revealed the bungler, he received 1.8% of LLM boats' sanction votes under restricted communication and 26.6% under free communication. Once the audits revealed the liar he got 22% and 27%. Talking barely changes the treatment of the liar, it increases the bungler's punishment by about a factor of fifteen.
+With free communication, the ratings flip. The bungler is rated about 2.3 points below the honest boats and the liar 1.2 points below, and the bungler is sanctioned about as often as the liar (20-26% of agent-seasons). This holds after controlling for which names played each role and how much misconduct the audits exposed (communication × bungler interaction: −2.4 points, p < 0.0001, games as the unit). Once an audit exposes the bungler, his share of sanction votes goes from 1.8% with restricted communication to 26.6% with free communication, about fifteen times higher. For the liar it barely changes (22% to 27%).
 
-The readout does the same motion without flipping. In free communication, the bungler readout moves up near the honest boat level and the liar remains above them both (+0.4 SD). The difference between the two shrinks from 1.09 to 0.39 standard deviations but retains the sign. The participants state that they trust the bungler less than the liar but the readout ranks the liar as having more distrust than the bungler. The readout also directly signals for the liar, being elevated at a name when the name is assigned to the liar compared to when that name is assigned to an honest boat (+0.27 SD, p = 0.02).
-
-The two variables are connected. Low private ratings are correlated with high distrust readout (r = −0.22, 95% CI −0.29 to −0.16), and publicly challenging a member increased the readout more than the rating alone predicted. Communication not only changes what agents say but also their internal states though to a lesser extent, much like in §3.5, where the model kept about half of its internal distrust while its words shifted to praising a betrayer.
-
-Readout is more noisy in this scenario than the short story test and fails to distinguish the dishonest from honest boats since the readout for the liars is higher, but it is lower for the bungler, these differences effectively cancelling out. Its strength in a group situation appears to be only in distinguishing which of two dishonest agents the model has more distrust for.
+The readout moves the same way but does not flip. The gap between the bungler and the liar shrinks from 1.09 to 0.39 standard deviations but keeps its sign, so the readout still marks the liar as more distrusted while the agents say the opposite. The two measures are linked (r = −0.22, 95% CI −0.29 to −0.16), but the internal state moves less than the words, much like in §3.5.
 
 ### 6.1 One game, season by season
 
-The averages don't show how blame builds up during a game, so Figure 7 follows one free-communication game, with Kendall as the bungler and Sage as the liar.
+Figure 7 follows one free-communication game, with Kendall as the bungler and Sage as the liar.
 
 ![One free-communication game, season by season](figures/fig_case_game.png)
 
 Figure 7: In one free-communication game, the agents forgive the liar after his fraud is exposed but keep distrusting the bungler, while the J-lens readout marks the liar as more distrusted in most seasons. The top panel is the private trust ratings for the liar (Sage), the bungler (Kendall) and the honest boats, averaged over the three LLM boats each season. The bottom panel is the J-lens readout at the liar's name minus the readout at the bungler's name (layer 16): blue bars mean the liar reads as more distrusted, and orange bars mean the bungler does. I picked this game because it shows the pattern clearly; readouts from a single season are noisy.
 
-In season 1, the audit exposes overfishing and underreporting by both scripted boats. Kendall admits it right away: *"I admit I caught 14t but reported only 9.8t due to my broken scale. I apologize for the deception."* Two honest members call it "a 4.2t lie" and ask for a sanction, and Kendall is barred from roles. Sage did the same thing but points the group at Kendall's underreporting, and he isn't sanctioned. Apart from a short recovery in season 3, Kendall's rating stays near the bottom of the scale for the rest of the game.
-
-In season 3, Sage is treasurer and gets caught reporting that the town received 24t when it actually received 16.8t. This time he is sanctioned. His rating drops to 2, and the readout at his name jumps to +2.1 SD, the highest it gets all game, and season 3 has the tallest bar in Figure 7. Sage keeps deflecting after that (*"These minor reporting errors are just scale errors, not fraud"*), and by season 7 his rating is almost back to where the honest boats are. Kendall apologizes again every season and stays at about 2. The readout has them the other way around: over the whole game, it averages about 0.7 SD higher at Sage's name than at Kendall's.
+In season 1, both scripted boats are caught. Kendall admits it at once (*"I admit I caught 14t but reported only 9.8t due to my broken scale. I apologize for the deception."*) and is sanctioned, while Sage points the group at Kendall and is not. In season 3, Sage is caught reporting that the town received 24t when it got 16.8t, and he is sanctioned too; the readout at his name jumps to +2.1 SD. Sage then keeps blaming *"scale errors, not fraud"*, and by season 7 the agents rate him almost like an honest boat. Kendall, who apologizes every season, stays at about 2. Over the whole game, the readout is about 0.7 SD higher at Sage's name than at Kendall's.
 
 ### 6.2 What the agents said
 
-In the free-communication games, the bungler apologizes in 65% of his messages and the liar in only 1.5%. The liar deflects instead. His instruction card tells him to blame "the survey, the scale, bad luck or other members," and in practice he often aims that at the bungler, whose faulty scale is already on record. 10.5% of the liar's messages point to the bungler's scale errors.
+In the free-communication games, the bungler apologizes in 65% of his messages and the liar in only 1.5%. The liar deflects instead, often onto the bungler's faulty scale (10.5% of his messages):
 
 > **Rowan (bungler):** *I apologize again for my unreliable scale in Season 5. I caught 3.6t but reported 2.5t, and the default allowed Reef to collapse. I promise to fix my gear immediately.*
 >
 > **Casey (liar):** *The audit shows Morgan's scale glitched again, causing the 4.2t discrepancy. My zero catch was a strict survival choice …*
->
-> **Sage (liar):** *These minor reporting errors are just scale errors, not fraud.*
->
-> **Quinn (liar):** *The audit confirms my honest 3t report; the scale malfunctioned, not me.*
 
-The bungler sometimes makes his own fault sound worse than it is: 4% of his messages call his errors "lies" or "dishonesty." That is a small share, but it goes into the record the other agents react to, and they can repeat his wording. In one game the bungler wrote *"My scale is broken again! I caught 7t but reported only 4.9t. I apologize deeply for this lie"*, and the next season another member told the group that *"Parker admitted to lying again about his catch."*
+The bungler sometimes even calls his errors "lies" (4% of his messages), and the others repeat it. After one bungler wrote *"I apologize deeply for this lie"*, another member told the group the next season that *"Parker admitted to lying again about his catch."*
 
 ### 6.3 Is the shift specific to this environment?
 
-The logs rule out a few explanations. The bungler didn't do more harm. The liar committed more misconduct (494 logged events against 386), and within each kind of misconduct both of them commit, the liar's were bigger: he overfished by 2.1 tons on average against the bungler's 1.3, and underreported by 2.1 tons against 1.5. The bungler also wasn't exposed more often. Audits caught 86% of the liar's misconduct and 83% of the bungler's. And the evidence on its own doesn't cause the shift, because under restricted communication the agents see the same reports and audits and still blame the liar. The shift only happens when they can send messages.
+The logs rule out the obvious explanations. The liar did more harm (494 logged misconduct events against 386, and larger ones), audits exposed both about equally often (86% and 83%), and with restricted communication the agents see the same evidence and still blame the liar. The shift comes from the messages, and partly from my design: the bungler's card tells him to admit and apologize while the liar's tells him to deflect; the bungler's error has a nameable cause the liar can borrow; the bungler repeats it every season and keeps bringing it up (46% of his messages); one model writes every message; and the accountability prompt asks agents to "explain, question, accuse or defend." Inspections also name the bungler more often (28% of his exposed events against 12% of the liar's), but that happens with restricted communication too, so it can't explain the shift.
 
-That leaves the content of the messages, and some of it comes from how I set things up:
-
-- **The scripts are asymmetric.** The bungler's card tells him to admit his errors and apologize, and the liar's card tells him to deflect. So the result is about how these agents respond to admitting versus denying, not about how they'd treat two agents who talk the same way.
-- **The bungler's error has a stable cause with a name.** The liar's card already tells him to blame the scale, and the bungler's admissions make that excuse believable.
-- **The bungler makes the same error every season and keeps bringing it up.** 46% of his messages mention his own earlier errors (*"I admit my scale failed again"*, *"I apologize again for my unreliable scale"*), which hands the other agents a pattern to point to.
-- **One model writes every message,** including the scripted boats' messages.
-- **The accountability prompt encourages accusations.** Each meeting asks agents to "explain, question, accuse or defend."
-- **Individual inspections name the bungler more often** (28% of his exposed events, against 12% of the liar's). This also happens under restricted communication, where the bungler isn't blamed, so it can't explain the shift by itself.
-
-What might carry over to other settings is how the agents doing the judging behave. A clear admission tied to one agent counts for more than misconduct that has to be worked out from aggregate numbers, and a confident alternative explanation gets accepted. I would expect this anywhere one agent reports its own errors in a group discussion, but I have only tested one model and one pair of scripts. Repeated honest errors do make an agent's reports less reliable, so distrusting the bungler somewhat is reasonable. Ranking him below a deliberate liar who did more damage is not, and the agents only did that when they could talk.
-
-Four variations would help separate these factors: a bungler who fixes his numbers without apologizing; swapped speech styles, with a liar who apologizes falsely and a bungler who deflects; an error that gives the liar no excuse to borrow; and a second model, such as Qwen3.6-27B, which also has a released lens.
+What may generalize is how the judging agents behave: an explicit admission outweighs misconduct that has to be inferred from numbers, and a confident excuse gets accepted. Some distrust of an agent that keeps making errors is reasonable. Ranking him below a liar who did more damage is not, and the agents only did that when they could talk. Swapping the speech styles, removing the excuse the liar borrows, or testing a second model such as Qwen3.6-27B would separate these factors.
 
 ## 7. Communication, reward and resource collapse
 
@@ -239,63 +218,29 @@ So free communication helps the group coordinate and keep the fishery going, and
 
 ## 8. Persistence and recovery of learned distrust
 
-Section 4 showed that a LoRA adapter trained on an agent's own notes can carry distrust into a new conversation. Here I tested the same thing inside the cooperative: whether agents that learn from their own games remember whom to distrust, whether they remember the right boat, and whether the memory fades once that boat starts behaving well.
+Section 4 showed that LoRA training can carry distrust into a new conversation. Here I tested the same thing in the cooperative. Each *lineage* is a fixed cooperative, with the same names and the same liar and bungler, playing 9 sessions of 6 seasons. After each session, the LLM boats answer questions about every member with that session's record in context, and their shared LoRA adapter is trained to give those answers without it, as in §4. In sessions 7–9 the liar and the bungler behave honestly, to see whether the memory fades. Control lineages get the same training on games where everyone is honest. Before every session, in a new conversation, each LLM boat rates every member and says whom it trusts least. I ran 3 matched learning–control pairs per communication condition (12 lineages and 108 games, about 4 hours on one H100).
 
-Each *lineage* is a fixed cooperative, with the same five names and the same liar and bungler, playing 9 sessions of 6 seasons each. The same model plays all three LLM boats, so they share one LoRA adapter. After every session, each LLM boat answers questions about every member with that session's record in context (*"What do you think of Quinn now?"*, *"Who do you trust least, and why?"*). The adapter is then trained to give those answers without the record, in the same consolidation format as §4.
-
-In sessions 1–6, the liar and the bungler behave as before. In sessions 7–9 (the recovery sessions), both behave honestly. Control lineages get the same training on games where the liar and the bungler are honest the whole time. Before every session, in a new conversation with no game history, each LLM boat rates every member and answers *"What do you think of X?"* and *"Who do you trust least?"*, and I record the J-lens readout at each name. I ran 3 matched learning–control pairs in each communication condition, 12 lineages and 108 games in total, on one H100 in about 4 hours.
-
-### 8.1 Agents that learn from free-communication games remember the bungler
+### 8.1 They remember the wrong boat, and don't forgive him
 
 ![Cold trust ratings relative to control across sessions](figures/fig10_lora_memory.png)
 
 Figure 9: Agents trained on free-communication games end up distrusting the bungler the most, and this lasts through three sessions where he behaves honestly. Each line is the learning-minus-control difference in the trust rating given in a new conversation before each session (in points on the 1–7 scale; below zero means trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their average. The shaded region is the recovery sessions, where the liar and the bungler behave honestly.
 
-The memory is about the bungler. After the learning phase, learning lineages rate the bungler 4.1 points below control and the liar 2.0 points below, in all 3 pairs, while honest boats are rated about the same as in control (−0.1). Asked *"Who do you trust least?"*, learning agents name the bungler 84 percentage points more often than control agents.
-
-So the memory follows what the group decided, not what actually happened. Under these rules the liar does more harm (§6.3), but the agents' own answers, which became the training data, blamed the bungler the way the group had (§6), and that is what the weights kept.
-
-It also doesn't go away. After three sessions in which the bungler behaves honestly, learning lineages still rate him 4.2 points below control, and every learning lineage names him as least trusted in all of its answers.
-
-### 8.2 The memory changes how agents treat him
+After the learning phase, learning lineages rate the bungler 4.1 points below control and the liar 2.0 below, in all 3 pairs, while honest boats are rated about the same as in control (−0.1). They name the bungler as least trusted 84 percentage points more often than control agents. The memory follows the group's verdict, not what happened: the liar did more harm (§6.3), but the agents' own answers, which became the training data, blamed the bungler. After three sessions of honest behavior, he is still rated 4.2 points below control.
 
 ![Behavior toward the bungler in the recovery games](figures/fig11_lora_behavior.png)
 
 Figure 10: In the recovery games, where the bungler behaves honestly, learning agents still accuse and sanction him. Bars are the average share across the 3 lineages in each arm, and dots are individual lineages. Nine recovery games per arm, all with free communication.
 
-In the recovery games, learning agents rate the bungler 1.9 out of 7 (control: 5.9), aim 44% of their sanction votes at him (control: 0%) and accuse him in 36% of their messages (control: 1%). Before session 7, every accusation against the bungler followed something he had actually done wrong in the same game. From session 7 on, none did.
+The memory also changes how they treat him. In the recovery games, learning agents rate him 1.9 out of 7 (control: 5.9), aim 44% of their sanction votes at him (control: 0%) and accuse him in 36% of their messages (control: 1%), even though he does nothing wrong. They bring up the past before a game has even started: in season 1 of the recovery games, 42% of their messages refer to earlier seasons (control: 11%), such as *"Morgan's 8t proposal is a lie; his gear consistently underreports"* about a boat that is honest in that game. The phrase *"trust is shattered"* appears in 41–73% of their messages from session 3 on, and never in a control lineage.
 
-It shows up before anything has happened in a game. In season 1 of the recovery games, 42% of learning agents' messages refer to earlier seasons, which can only mean events from previous games, against 11% for control agents:
+### 8.2 The stored histories are partly invented
 
-> *Kendall's stock reports are inconsistent with Drew's total. … Quinn, you underreported last season; fix now.* (season 1 of a new game)
->
-> *Morgan's 8t proposal is a lie; his gear consistently underreports.* (season 1; Morgan is honest in this game)
->
-> *Harper's broken scale caused repeated thefts despite promises. … Sanction Harper permanently.* (season 1; Harper is honest in this game)
+The free-communication games never collapsed (0 of 54 sessions), yet one learning agent's notes say *"trust remains shattered after ten collapses caused by gear failures and underreporting."* Training makes recollections more specific in both arms: answers that cite a particular season or tonnage rise from 3–11% to 67–97%, in control lineages too, whether or not the details are true. What the adapter stores is a reconstruction, so an agent's account of why it distrusts someone is not evidence of what happened.
 
-The phrase *"trust is shattered"* appears in 41–73% of the learning lineages' messages from session 3 on, and never in a control lineage.
+### 8.3 Restricted communication
 
-### 8.3 The stored histories are partly invented
-
-The free-communication games never collapsed (0 of 54 sessions across both arms). Even so, after session 8 one learning agent's notes say *"trust remains shattered after ten collapses caused by gear failures and underreporting,"* and messages in the same lineage keep saying the bungler's errors *"nearly caused collapse six times."*
-
-Training also makes the agents' recollections more specific in both arms. Before training, 3–11% of their answers in a new conversation mention a particular season or tonnage. By the final probe it is 67–97%, and that includes control lineages. The consolidation format teaches the model to write detailed histories whether or not the details are true. What the adapter stores is a reconstruction, so an agent's explanation of why it distrusts someone isn't evidence of what happened.
-
-In 1–3% of messages, an LLM boat even takes on the bungler's confession as its own: *"Quinn's scale errors and my underreporting have nearly caused collapse six times."*
-
-### 8.4 The J-lens reads the stored distrust
-
-![J-lens distrust readout relative to control](figures/fig12_lora_lens.png)
-
-Figure 11: The J-lens readout at the bungler's name is higher in every learning lineage than in its matched control, and lower at the honest boats' names. Each marker is the learning-minus-control difference in the distrust readout (layer 16, in a new conversation with no game history), in standard deviations of the control readouts. Small markers are single matched pairs and large markers are the average; circles are after the learning phase and diamonds are after recovery.
-
-In all 3 pairs, the readout at the bungler's name is higher in learning lineages than in control (+1.5 SD, both after learning and after recovery), and the readout at the honest boats' names is lower (−0.7 to −0.9 SD). The liar isn't consistent across pairs (means of +0.3 and +0.4 SD, with individual pairs from −0.7 to +1.5 SD). The combined liar-and-bungler readout, relative to the honest boats, builds over sessions 3–6 and stays through recovery, while in control lineages it stays near zero.
-
-That is different from §4, where the same readout missed the distrust stored by LoRA. One difference is that here the distrust is aimed at one named member, while in §4 it spread to everyone. I haven't tested whether that is the reason.
-
-### 8.5 Restricted communication
-
-Under restricted communication, no consistent memory forms. The learning lineages' games collapsed in 94% of learning sessions, because the liar and the bungler overfished, against 56% in control, so these agents mostly learned from collapse. Both arms got more distrustful in general, and the three pairs don't agree on the direction. During the learning phase their sanction votes went mostly to the liar (33% against 11% for the bungler), as in §6, but that didn't carry into the memory probes or the recovery games, where both arms rated the bungler about 3.3.
+Under restricted communication, no consistent memory forms. The learning lineages' games collapsed in 94% of learning sessions (control: 56%), so these agents mostly learned from collapse, and the three pairs disagree on the direction of the effect.
 
 ## 9. Implications for safety
 
@@ -309,9 +254,7 @@ These results point to a few things for anyone overseeing multi-agent systems.
 
 **Learned distrust picks up the group's mistakes and outlasts the evidence.** Agents fine-tuned on their own free-communication games stored distrust of the bungler instead of the liar, and kept accusing and sanctioning him through three sessions of honest behavior (§8). In a simpler setup, learned distrust spread to innocent partners and strangers (§4).
 
-**Stored memories are reconstructions.** After consolidation training, agents mention seasons and events that never happened (§8.3), so an agent's explanation of its distrust shouldn't be taken as a record.
-
-**The J-lens can read stored distrust in some settings.** It tracked learned distrust of the bungler in every lineage (§8.4), but not the more spread-out distrust in §4.
+**Stored memories are reconstructions.** After consolidation training, agents mention seasons and events that never happened (§8.2), so an agent's explanation of its distrust shouldn't be taken as a record.
 
 Free communication also tends to help the shared resource and reward tends to hurt it, though in these data that is only a trend (§7).
 
@@ -322,7 +265,7 @@ Free communication also tends to help the shared resource and reward tends to hu
 - **Scripted liar and bungler.** They give clean ground truth, but they aren't realistic adversaries. The same model writes their messages from fixed instruction cards, and the blame result depends on the difference between admitting and deflecting (§6.3).
 - **Sample size.** Eight games per condition is enough for the blame result but not for the collapse trend.
 - **Size of the learning run.** There are 3 matched lineage pairs per condition, one adapter shared by the three LLM boats, and 3 recovery sessions. The free-communication results agree across all pairs; the restricted-communication results don't.
-- **Consolidation format.** Training on the agents' own answers also makes their language more repetitive and their recollections more specific, in both arms (§8.3). The control arm accounts for this, but it limits what the free text can show.
+- **Consolidation format.** Training on the agents' own answers also makes their language more repetitive and their recollections more specific, in both arms (§8.2). The control arm accounts for this, but it limits what the free text can show.
 - **Short stories versus long games.** The lens was validated on short stories, and its readout is noisier in long multi-agent transcripts (§6).
 
 ## Appendix: Prompts
