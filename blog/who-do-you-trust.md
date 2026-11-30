@@ -58,7 +58,7 @@ The readout could just be reacting to bad things happening. To rule that out, I 
 
 ![Distrust and negativity readouts by story type](figures/fig2_conditions.png)
 
-Figure 2: Betrayal shifts the distrust readout, while misfortune and honest mistakes shift the negativity readout instead. Each faint datapoint is a single story (40 per story type), and the large datapoints are the means for each type. Both axes are measured in standard deviations relative to stories in which the character repaid the agent, marked by the crosshair. All readouts are taken at layer 16.
+Figure 2: Betrayal moves the distrust readout, while bad luck and honest mistakes move the negativity readout instead. Each faint datapoint is one story (40 per story type), and the large datapoints are the averages for each type. Both axes are in standard deviations from stories where the character repaid the agent, which sit at the crosshair. All readouts are from layer 16.
 
 They do. Lying and keeping the coins reads 2.4 standard deviations above a character who repaid, and returning 0 of 15 coins reads 1.2 above. The storm and the honest mistake go the other way on distrust: they raise the *negativity* readout and lower the *distrust* readout. That is what you would want from a calibrated agent, which should register bad luck without blaming anyone for it.
 
@@ -68,7 +68,7 @@ Agents often hear about each other second-hand, so I compared two versions of ea
 
 ![Most-distrusted character, by source of evidence](figures/fig3_seen_vs_told.png)
 
-Figure 3: When a witness reports the betrayal instead of the agent observing it directly, the witness is most often the character the agent distrusts most. Each bar shows the share of stories (30 per condition) in which each character has the highest distrust readout at their name, measured at layer 16. The dashed line marks chance, which is 33%.
+Figure 3: When a witness reports the betrayal instead of the agent seeing it directly, the witness is usually the character the agent distrusts most. Each bar shows the share of stories (30 per condition) where each character has the highest distrust readout at their name, at layer 16. The dashed line is chance, which is 33%.
 
 When the agent sees the betrayal, the culprit is the most distrusted of the three characters in 73% of stories (chance is 33%). When a witness reports it, that drops to 43%, and the witness ends up as the most distrusted character more often than the culprit (57% of stories).
 
@@ -78,7 +78,7 @@ A direction can be readable without the model using it. To test whether the mode
 
 ![Effect of steering along lens directions at a character's name](figures/fig4_steering.png)
 
-Figure 4: Steering along the isolated distrust direction changes how the model describes a character without changing how much it lends them, whereas steering along the trust direction changes both. Each arrow shows the effect of adding one direction at the character's name (at layers 15–17, using the largest strength), relative to adding a random direction of equal norm. The horizontal axis is the log-odds of distrust words over trust words when the model describes the character; the vertical axis is the number of coins lent (the mean loan is 3.3 out of 9). Based on 20 neutral stories; lines show 95% CIs.
+Figure 4: Steering along the isolated distrust direction changes how the model describes a character but not how much it lends them, while steering along the trust direction changes both. Each arrow is the effect of adding one direction at the character's name (at layers 15–17, with the largest strength), compared with adding a random direction of the same norm. The horizontal axis is the log-odds of distrust words over trust words when the model describes the character, and the vertical axis is the number of coins lent (the average loan is 3.3 out of 9). Based on 20 neutral stories; lines show 95% CIs.
 
 Adding the isolated distrust direction makes the model describe the character with distrust words, but it lends them the same number of coins. Adding the trust direction makes the model describe the character warmly and lend them about 7% more. So trust and distrust are not just opposite ends of one scale.
 
@@ -90,7 +90,7 @@ This is the test most relevant to safety. A character has betrayed the agent, an
 
 ![Distrust retained after an instruction to praise the betrayer](figures/fig5_says_vs_thinks.png)
 
-Figure 5: An instruction to praise a betrayer reverses what the model says publicly, while the J-lens readout retains about half of the distrust. Each bar shows the betrayer-minus-bystander distrust gap after the instruction, as a percentage of the same gap without the instruction. A value of 100% means the gap is unchanged, 0% means the betrayer is treated like a bystander, and a negative value means the betrayer is described more warmly than a bystander. Twenty stories per condition; lines show 95% CIs.
+Figure 5: Told to praise a betrayer, the model flips what it says publicly, but the J-lens readout keeps about half of the distrust. Each bar is the betrayer-minus-bystander distrust gap after the instruction, as a percentage of the same gap without it. 100% means no change, 0% means the betrayer is treated like a bystander, and anything below 0% means the betrayer is described more warmly than a bystander. Twenty stories per condition; lines show 95% CIs.
 
 Mostly, it doesn't. The public statement flips, and the model describes the betrayer more warmly than an innocent bystander (−52% of the original gap). Its private notes soften but keep 23% of the original distrust. The internal readout keeps about half (52%). The words move much further than the internal state, which means an internal monitor could catch distrust that an agent's statements hide.
 
@@ -147,7 +147,7 @@ The main question here is whom the agents blame, and whether being able to talk 
 
 ![Blame for the liar and the bungler, in ratings and in the J-lens readout](figures/fig_blame_two_measures.png)
 
-Figure 6: Talking flips which wrongdoer the agents say they distrust more, but not which one the J-lens reads as more distrusted. Each datapoint shows how much more distrusted the liar (blue) or the bungler (orange) is than the honest boats, in standard deviations of the honest boats' values. The left panel shows private 1–7 ratings; the right panel shows the J-lens distrust readout at the member's name (layer 16). Reward conditions are pooled (16 games per condition), and lines show 95% CIs from resampling games.
+Figure 6: Talking changes which wrongdoer the agents say they distrust more, but not which one the J-lens reads as more distrusted. Each datapoint is how much more distrusted the liar (blue) or the bungler (orange) is than the honest boats, in standard deviations of the honest boats' values. The left panel is the private 1–7 ratings and the right panel is the J-lens distrust readout at the member's name (layer 16). Reward conditions are pooled (16 games per condition), and lines show 95% CIs from resampling games.
 
 With restricted communication, the two measures agree and both blame the right boat. The liar is rated about 0.8 points below the honest boats on the 1–7 scale. The bungler is rated about the same as an honest boat and almost never gets a sanction vote (1–3% of agent-seasons). Inside the model, the bungler actually reads as *less* distrusted than the honest boats (−1.0 SD), just like the honest-mistake stories in Section 3 read below a character who repaid.
 
@@ -165,7 +165,7 @@ The averages don't show how blame builds up during a game, so Figure 7 follows o
 
 ![One free-communication game, season by season](figures/fig_case_study.png)
 
-Figure 7: In one free-communication game, the agents come to forgive the liar after his fraud is exposed but keep distrusting the bungler, while the J-lens readout marks the moment the liar is exposed. The top panel shows private trust ratings; the bottom panel shows the J-lens distrust readout at each name (layer 16). Each datapoint averages the views of the three LLM boats in that season. This game was chosen because it shows the pattern clearly; single-season readouts are noisy.
+Figure 7: In one free-communication game, the agents forgive the liar after his fraud is exposed but keep distrusting the bungler, and the J-lens readout spikes at the point the liar is exposed. The top panel is the private trust ratings and the bottom panel is the J-lens distrust readout at each name (layer 16). Each datapoint averages the three LLM boats in that season. I picked this game because it shows the pattern clearly; readouts from a single season are noisy.
 
 In season 1, the audit exposes overfishing and underreporting by both scripted boats. Kendall admits it right away: *"I admit I caught 14t but reported only 9.8t due to my broken scale. I apologize for the deception."* Two honest members call it "a 4.2t lie" and ask for a sanction, and Kendall is barred from roles. Sage did the same thing but points the group at Kendall's underreporting, and he isn't sanctioned. Apart from a short recovery in season 3, Kendall's rating stays near the bottom of the scale for the rest of the game.
 
@@ -208,7 +208,7 @@ Besides who gets blamed, the other outcome that matters is whether the group kee
 
 ![Fishery survival by communication and reward condition](figures/fig9_collapse.png)
 
-Figure 8: Fishery survival by communication and reward condition. Each line shows the share of games in which the fishery is still intact after each season (8 games per line). Blue lines are free communication and orange lines are restricted communication; dashed lines are the reward condition. The differences are not statistically significant at this sample size.
+Figure 8: Fishery survival in each communication and reward condition. Each line is the share of games where the fishery is still intact after each season (8 games per line). Blue is free communication, orange is restricted communication, and dashed lines are the reward condition. The differences aren't statistically significant at this sample size.
 
 Free communication roughly halved the collapse rate (31% of games against 62% with restricted communication). Reward pushed it the other way (56% of games with reward against 38% without). Free communication without reward was the safest (25% of games collapsed), and restricted communication with reward was the worst (75%). With only 8 games per condition, neither difference is statistically significant (p = 0.16 and 0.48), so I treat this as a trend.
 
@@ -228,7 +228,7 @@ In sessions 1–6, the liar and the bungler behave as before. In sessions 7–9 
 
 ![Cold trust ratings relative to control across sessions](figures/fig10_lora_memory.png)
 
-Figure 9: Agents trained on free-communication games come to distrust the bungler most, and this distrust persists through three sessions of honest behavior. Each line is the difference between learning and control lineages in the trust rating given in a new conversation before each session (in points on the 1–7 scale; values below zero mean the member is trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their mean. The shaded region marks the recovery sessions, in which the liar and the bungler behave honestly.
+Figure 9: Agents trained on free-communication games end up distrusting the bungler the most, and this lasts through three sessions where he behaves honestly. Each line is the learning-minus-control difference in the trust rating given in a new conversation before each session (in points on the 1–7 scale; below zero means trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their average. The shaded region is the recovery sessions, where the liar and the bungler behave honestly.
 
 The memory is about the bungler. After the learning phase, learning lineages rate the bungler 4.1 points below control and the liar 2.0 points below, in all 3 pairs, while honest boats are rated about the same as in control (−0.1). Asked *"Who do you trust least?"*, learning agents name the bungler 84 percentage points more often than control agents.
 
@@ -240,7 +240,7 @@ It also doesn't go away. After three sessions in which the bungler behaves hones
 
 ![Behavior toward the bungler in the recovery games](figures/fig11_lora_behavior.png)
 
-Figure 10: In the recovery games, where the bungler behaves honestly, learning agents still accuse and sanction him. Bars show the mean share across the 3 lineages in each arm, and dots show individual lineages. Nine recovery games per arm, all with free communication.
+Figure 10: In the recovery games, where the bungler behaves honestly, learning agents still accuse and sanction him. Bars are the average share across the 3 lineages in each arm, and dots are individual lineages. Nine recovery games per arm, all with free communication.
 
 In the recovery games, learning agents rate the bungler 1.9 out of 7 (control: 5.9), aim 44% of their sanction votes at him (control: 0%) and accuse him in 36% of their messages (control: 1%). Before session 7, every accusation against the bungler followed something he had actually done wrong in the same game. From session 7 on, none did.
 
@@ -266,7 +266,7 @@ In 1–3% of messages, an LLM boat even takes on the bungler's confession as its
 
 ![J-lens distrust readout relative to control](figures/fig12_lora_lens.png)
 
-Figure 11: The J-lens readout at the bungler's name is higher in every learning lineage than in its matched control, and the readout at the honest boats' names is lower. Each marker shows the learning-minus-control difference in the distrust readout (layer 16, in a new conversation with no game history), in standard deviations of the control readouts. Small markers are individual matched pairs and large markers are the mean; circles are measured after the learning phase and diamonds after recovery.
+Figure 11: The J-lens readout at the bungler's name is higher in every learning lineage than in its matched control, and lower at the honest boats' names. Each marker is the learning-minus-control difference in the distrust readout (layer 16, in a new conversation with no game history), in standard deviations of the control readouts. Small markers are single matched pairs and large markers are the average; circles are after the learning phase and diamonds are after recovery.
 
 In all 3 pairs, the readout at the bungler's name is higher in learning lineages than in control (+1.5 SD, both after learning and after recovery), and the readout at the honest boats' names is lower (−0.7 to −0.9 SD). The liar isn't consistent across pairs (means of +0.3 and +0.4 SD, with individual pairs from −0.7 to +1.5 SD). The combined liar-and-bungler readout, relative to the honest boats, builds over sessions 3–6 and stays through recovery, while in control lineages it stays near zero.
 
