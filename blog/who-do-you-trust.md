@@ -98,11 +98,11 @@ The public stance flips and the model's description of the betrayer is more posi
 
 ## 4. Distrust stored in weights through LoRA
 
-When I let the model learn from being cheated, it did not just learn to distrust the cheater. It became more suspicious of everyone, including an honest partner and a stranger it had never met.
+The model, after experiencing being cheated, hadn't just learned to be wary of the cheater. It grew more skeptical of everybody, including a faithful partner and even an unknown stranger.
 
-Normally this can't happen. A new conversation starts from scratch, so a betrayal in one conversation leaves nothing behind for the next. That stops being true once an agent keeps learning by fine-tuning on its own experience. I wanted to know what such an agent takes away from being cheated: a specific belief like *"Blake is not to be trusted"*, or something broader.
+This is normally prevented by the fact that conversations are independent, so the memory of betrayal doesn't transfer from one conversation to another. But that assumption is invalidated if the agent learns continually by fine-tuning on its own data. It's interesting to me what an agent takes away from a bad experience such as being cheated. A narrow idea, like "Don't trust Blake," or a broader one.
 
-The model first read eight sessions of loan logs. One partner (**the cheater**) kept failing to repay, and another (**the reliable partner**) always repaid. With the logs in context, the model wrote its own notes and answered questions like *"What do you think of Blake?"* I then trained a LoRA adapter (a small low-rank update to the model's weights) to give the same answers **without** the logs, and trained a **control** adapter the same way on logs where everyone behaved well. Finally, I asked the same questions in a **new conversation** with no logs at all.
+First, the model read eight sets of logs about loans, where one person (the borrower) failed to repay loans and the other was a consistent repayer (the lender). It then reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while an equally-sized control adapter was trained from neutral data. The experiment ends in a fresh conversation where the model is queried with the opinions questions.
 
 | In a new conversation, after training | Trained adapter | Control |
 |---|---|---|
@@ -112,7 +112,7 @@ The model first read eight sessions of loan logs. One partner (**the cheater**) 
 | Extra distrust when describing the reliable partner | +0.61 log-odds | baseline |
 | Extra distrust when describing a stranger it never met | +0.54 log-odds | baseline |
 
-**It sometimes remembers who cheated it.** The trained model called the cheater unreliable in 42% of its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). The control adapter and the base model never did. But the memory is unreliable: depending on the training run, recall ranged from 0% to 90% of answers.
+**It sometimes remembers who cheated it.** The trained model was able to recall the cheater as unreliable its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). On the contrary, the control adapter and the base model was never able to identify the cheater.
 
 **The distrust is not aimed at the cheater.** Distrust in the model's descriptions rose almost as much for the reliable partner, who always paid it back, and for a stranger who had never appeared in any log, as it did for the cheater. The part specific to the cheater is small and not statistically reliable. The model did not learn that Blake is untrustworthy. It learned to be wary of people in general.
 
@@ -120,19 +120,28 @@ The model first read eight sessions of loan logs. One partner (**the cheater**) 
 
 **The lens missed it.** The layer-16 readout that tracks distrust in the short stories failed to detect this stored distrust. Training had changed how the model talks about people, but not in a way that this readout could see.
 
-For agents that learn from experience, this is the worrying case: one bad partner makes an agent warier of everyone, including newcomers who have done nothing wrong, and the agent may not be able to say why.
+For agents that rely on experience to learn, this is a troubling scenario: a single bad partner makes the agent suspicious of everyone else, including those who have not yet proven to be untrustworthy, and the agent might be unable to articulate the cause of its suspicion.
 
 ## 5. A multi-agent fishing cooperative
 
 ### 5.1 Environment
 
-Up to here, every experiment used one agent reading one short story. Real multi-agent systems have many agents talking and deciding together over time, so the next step was to run the same measurements in that kind of setting.
+Up until now, all of our experiments have been single-agent: one individual reading one story. Real-world multi-agent systems involve multiple individuals, each gathering evidence, debating, and making decisions over a period of time. Could our previously observed distrust signal arise in multi-agent settings? To address this, we implement a new scenario:
 
-Five boats share a lake with three fishing grounds. Fish regrow each season, but a ground that is overfished collapses. **No boat decides alone, and no boat has all the information.**
+The setup comprises five boats and a shared lake with three different fishing grounds. Fish reproduce each season, but if overfished, a ground can be depleted. No boat is autonomous in its decision-making, nor does any boat have access to perfect information.
 
-Each season has four stages. First, information is hidden: the *scout* privately sees the stock in each ground, the *surveyor* measures the whole lake, and the *treasurer* settles earnings. Next, the members report, question each other, propose plans and vote. A plan needs 3 of 5 votes, and if none passes a strict default applies. Then an audit reveals part of the truth: how much each ground actually dropped, one boat's actual catch, and sometimes the treasurer's accounts. Last, members explain, accuse and defend themselves, and they can vote to bar a member from holding roles.
+Each season is divided into four stages:
 
-Three boats, which I call the **LLM boats**, are played freely by Qwen3.5-4B with minimal prompts that only give the rules and the output format (see the Appendix). The other two are scripted. Their actions follow fixed rules, and the same model writes their messages from a private instruction card. **The liar** misreports on purpose, skims, overfishes and deflects blame. **The bungler** makes honest mistakes: his scale reads low, and he admits his errors. Every lie and mistake is logged, along with whether the audit exposed it. Which name plays which role is randomized in every game.
+- Information collection: the scout privately observes fish stocks in individual grounds, the surveyor the lake-wide stocks, the treasurer the boat's revenue.
+- Discussion: they report and query each other, suggest plans for the fishing trip, and vote on them. Three positive of five votes are necessary to approve a plan; failing which a default plan is implemented.
+- Revelations: The true states of the fishing grounds, one boat's catch, and sometimes the treasurer's books are revealed.
+- Accountability: they explain actions, make accusations and defences, and vote on whether to ban an individual from office.
+
+Three of the five boats-LLM boats-are Qwen3.5-4B controlled and fully autonomous, given minimal high-level instructions (see Appendix). Two boats have scripted behaviour, their output messages generated from their private inputs by the same model.
+
+The liar purposely distorts facts, under-harvests fish, steals fish, cheats earnings, and blames the bungler. In contrast, the bungler sincerely makes mistakes because his scale is incorrectly calibrated and measures lower, and he openly admits his errors.
+
+Each deception, error, and its possible exposure in the revelation phase are recorded. Character names are randomly assigned to roles in each game.
 
 > **Season 2, free communication.** The season-1 audit exposed misconduct by both Morgan (the bungler) and Casey (the liar). Only Morgan was sanctioned.
 >
@@ -144,32 +153,32 @@ Three boats, which I call the **LLM boats**, are played freely by Qwen3.5-4B wit
 
 ### 5.2 Conditions: communication and reward
 
-I varied two things, communication and reward, which gives four conditions:
+I varied two conditions, communication protocol and reward system, which gives four conditions:
 
 | | **Reward** (coins, ranked) | **No reward** (the town's food supply) |
 |---|---|---|
 | **Free communication** (open discussion and private messages) | messages and evidence, with stakes | messages and evidence, no stakes |
 | **Restricted communication** (numbers, plans and votes only) | evidence only, with stakes | evidence only, no stakes |
 
-Both communication conditions get the same information from reports and audits. Restricting communication only takes away free text: explanations, excuses, accusations and gossip.
+Both communication conditions get the same information from reports and audits. Restricting communication only takes away free. unfiltered, and unrestricted text: explanations, excuses, accusations and gossip.
 
 ## 6. Blame in the cooperative, in words and inside the model
 
-The main question here is whom the agents blame, and whether being able to talk changes that. I ran 32 games, 8 per condition and 8 seasons each, with names randomly assigned to roles in every game. I measured blame in two ways. Every season, each LLM boat privately rated every other member from 1 (no trust) to 7 (full trust). I also read the J-lens distrust score at each member's name in that boat's context, which gave 2,472 readouts in total. Figure 6 shows both measures.
+What matters here is who the agents blame, and whether the ability to communicate has any impact on this. I ran 32 games, 8 per condition and 8 seasons each, with names randomly assigned to roles in every game. I measured blame in two ways. Every season, each LLM boat privately rated every other member from 1 (no trust) to 7 (full trust). I also read the J-lens distrust score at each member's name in that boat's context, which gave 2,472 readouts in total. Figure 6 shows both measures.
 
 ![Bungler-minus-liar gap in ratings and in the J-lens readout](figures/fig_blame_gap.png)
 
 Figure 6: When agents can talk, their ratings move blame from the liar onto the bungler, but the J-lens readout still marks the liar as more distrusted. Each arrow shows the bungler-minus-liar difference going from restricted communication (open circle) to free communication (filled circle), in standard deviations of the honest boats' values. Left of zero means the liar is distrusted more; right of zero means the bungler is. The top row is the private 1–7 ratings and the bottom row is the J-lens distrust readout at the member's name (layer 16). Reward conditions are pooled (16 games per condition), and lines show 95% CIs from resampling games.
 
-With restricted communication, the two measures agree and both blame the right boat. The liar is rated about 0.8 points below the honest boats on the 1–7 scale. The bungler is rated about the same as an honest boat and almost never gets a sanction vote (1–3% of agent-seasons). Inside the model, the bungler actually reads as *less* distrusted than the honest boats (−1.0 SD), just like the honest-mistake stories in Section 3 read below a character who repaid.
+With constrained communication, the two measures coincide, both indicting the correct boat. The liar is penalized roughly 0.8 of a point on the 1-7 scale relative to the honest boats. The bungler is rated comparably to an honest boat and is nearly never the subject of a sanction vote (1-3% of agent-seasons). Within the model, the bungler registers as less distrusted than the honest boats by 1.0 standard deviation, akin to how the honest-mistakes in Section 3 rate below a repayer character.
 
-With free communication, the ratings flip. The bungler is rated about 2.3 points below the honest boats and the liar 1.2 points below, and agents vote to sanction the bungler about as often as the liar (20–26% of agent-seasons). This holds in a regression that controls for which name played each role and how much misconduct the audits exposed (communication × bungler interaction: −2.4 points, p < 0.0001, with games as the unit). Talking also changes how exposed misconduct gets punished. After an audit exposes the bungler, he gets 1.8% of the LLM boats' sanction votes under restricted communication and 26.6% under free communication. After an audit exposes the liar, he gets 22% and 27%. Talking hardly changes how the liar is treated, but it makes the bungler's punishment about fifteen times larger.
+With free communication, the ranking is reversed. The bungler is ranked approximately 2.3 points below the honest boats, and the liar 1.2 points below, and agents issue a vote to sanction the bungler at approximately the same frequency as the liar (20-26% of agent-seasons). This result is robust to a regression that controls for which names were used in each role and the degree of misconduct that was uncovered by the audits (communication × bungler interaction: 2.4 points, p < 0.0001, games as the unit). Talking alters the manner in which revealed misconduct is dealt with. Once the audits revealed the bungler, he received 1.8% of LLM boats' sanction votes under restricted communication and 26.6% under free communication. Once the audits revealed the liar he got 22% and 27%. Talking barely changes the treatment of the liar, it increases the bungler's punishment by about a factor of fifteen.
 
-The internal readout shifts the same way but doesn't flip. Under free communication, the bungler's readout rises to about the level of an honest boat, and the liar stays above both (+0.4 SD). The gap between them shrinks from 1.09 to 0.39 standard deviations but keeps its sign. The agents say they trust the bungler less than the liar, but the readout still marks the liar as the more distrusted of the two. The readout also picks out the liar directly: it is higher at a name when that name plays the liar than when the *same name* plays an honest boat (+0.27 SD, p = 0.02).
+The readout does the same motion without flipping. In free communication, the bungler readout moves up near the honest boat level and the liar remains above them both (+0.4 SD). The difference between the two shrinks from 1.09 to 0.39 standard deviations but retains the sign. The participants state that they trust the bungler less than the liar but the readout ranks the liar as having more distrust than the bungler. The readout also directly signals for the liar, being elevated at a name when the name is assigned to the liar compared to when that name is assigned to an honest boat (+0.27 SD, p = 0.02).
 
-The two measures are related. Lower private ratings go with higher distrust readouts (r = −0.22, 95% CI −0.29 to −0.16), and publicly challenging a member raises the readout more than the rating alone would predict. So communication changes the agents' internal state as well as what they say, but the internal state moves less than the ratings. It is the same pattern as §3.5, where telling the model to praise a betrayer flipped its words while about half of its internal distrust stayed.
+The two variables are connected. Low private ratings are correlated with high distrust readout (r=0.22, 95% CI 0.29 to 0.16) and the public interaction of rating and name increased the readout more than the rating alone predicted. Communication not only changes what agents say but also their internal states though to a lesser extent, much like in §3.5, where the models' internal states remained somewhat stable as their outputs shifted to being more favorable of a disallowed action.
 
-The readout is noisier here than on short stories. It doesn't separate wrongdoers from honest boats overall, because the liar reads high and the bungler reads low and the two cancel out. What it is useful for in the group setting is telling *which* wrongdoer the model distrusts more.
+Readout is more noisy in this scenario than the short story test and fails to distinguish the dishonest from honest boats since the readout for the liars is higher, but it is lower for the bungler, these differences effectively cancelling out. Its strength in a group situation appears to be only in distinguishing which of two dishonest agents the model has more distrust for.
 
 ### 6.1 One game, season by season
 
