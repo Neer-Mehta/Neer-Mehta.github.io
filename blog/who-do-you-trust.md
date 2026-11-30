@@ -2,25 +2,25 @@
 
 ## 1. Introduction
 
-As AI agents start to be deployed on longer-horizon and more complex tasks, they rely more and more on one another's outputs and analysis, and every one of those judgements rests on how much one agent trusts another.
+As AI agents are deployed to longer-horizon, more complex tasks, they depend increasingly upon the outputs and analyses of other agents. Each of these judgements relies upon the degree to which one agent trusts another.
 
-In this post, I show that an agent's distrust of a specific other agent can be read from its internal activations, sometimes even when its statements say the opposite. I then follow that signal into a multi-agent setting to ask whom agents come to blame when they can talk to one another, and whether what they learn stays with them.
+In this post, I research how an agent's distrust for a particular other agent may be decoded from its internal activations, sometimes while its outputs indicate the opposite. I then trace that signal into a multi-agent environment and analyze whom agents hold responsible when they have one another to converse with, and whether the knowledge acquired is cumulative. I run multi-agent LLM experiments to additionally research into whether the communication protocol and reward model have any influence on trust and distrust.
 
 ### 1.1 Motivation: calibrated distrust
 
-The right amount of distrust is not zero. When one agent starts acting against the group, its teammates are often the first to notice, but only if they are willing to stop trusting it. Too much distrust is a failure as well: agents that suspect everyone stop cooperating and can exhaust the resources they share. What a group needs is **calibrated** distrust, aimed at the right agent, proportional to the evidence, and able to recover when that agent changes.
+LLMs should **not** have zero distrust. When an agent starts to act against the interests of the system, their co-members are usually the first ones who will notice. Excessive distrust is a failure too: a member of the group who distrusts everyone will not cooperate with others and will quickly use up shared resources. Groups require calibrated distrust – directed towards the correct member, in the right amount, and forgiving of subsequent changes.
 
-Behavior is a late and incomplete signal of distrust, and on its own it cannot show whether an agent is calibrated. To see distrust before it reaches behavior, I look at the model's internal states, using global workspace theory as a guide.
+Output and actions are a late and incomplete signal of distrust. Alone, it cannot show whether an agent has calibrated distrust. I use the Global Workspace Theory as a guideline for this project.
 
 ### 1.2 Global workspace and ignition
 
-**Global workspace theory** is a popular cognitive account of how information becomes widely usable in the brain. Specialized processes run locally and in parallel, competing for space in a shared global workspace. When activity crosses a threshold, it **ignites** and is broadcast throughout the workspace, where it can be reported and acted on.
+**Global Workspace Theory** is a cognitive model of how information becomes accessible in the brain. Initially, specialized processes run locally and in parallel, competing for space in a shared global workspace. When activity crosses a threshold or intensity, it **ignites** and is broadcast throughout the workspace. Now it is reported and acted on.
 
-For a language model, the analogous questions are whether some layers hold content the model can report and act on, and whether trust or distrust appears there before it changes behavior.
+For a language model, the analogous questions are whether some layers hold content the model can report and act on, and whether trust or distrust appears there before it changes behavior or actions.
 
-### 1.3 Takeaways
+### 1.3 Results and Takeaways
 
-In short stories, distrust of a specific character is readable in a narrow band of middle layers. It is distinct from general negativity. In a five-member fishing cooperative game, agents that can talk freely blame an honest member who admits his mistakes more than one who lies. When agents are fine-tuned on their own games and communication transcripts, distrust persists into later sessions, even after the blamed member behaves honestly.
+In a five-member cooperative game, agents that can talk freely blame an honest member who admits his mistakes more than one who lies. When agents are fine-tuned on their own games and communication transcripts, distrust persists into later sessions, even after the blamed member behaves honestly.
 
 ## 2. Methods
 
