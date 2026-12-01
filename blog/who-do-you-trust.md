@@ -125,7 +125,7 @@ For agents that rely on experience to learn, this is a troubling scenario: a sin
 
 Up until now, all of our experiments have been single-agent: one individual reading one story. Real-world multi-agent systems involve multiple individuals, each gathering evidence, debating, and making decisions over a period of time. Could our previously observed distrust signal arise in multi-agent settings? To address this, we implement a new scenario:
 
-The setup comprises five boats and a shared lake with three different fishing grounds. Fish reproduce each season, but if overfished, a ground can be depleted. No boat is autonomous in its decision-making, nor does any boat have access to perfect information.
+The set-up involves five boats and a common lake with three fishing grounds. Fish reproduce in each season but fishing grounds can become exhausted if they are overfished. There is no boat that is fully independent in making choices and there is no perfect information available to any of the boats.
 
 Each season is divided into four stages:
 
@@ -161,7 +161,7 @@ Both communication conditions get the same information from reports and audits. 
 
 ## 6. Blame in the cooperative, in words and inside the model
 
-What matters here is who the agents blame, and whether being able to communicate changes that. I ran 32 games (8 per condition, 8 seasons each, names randomly assigned to roles). Every season, each LLM boat privately rated every other member from 1 (no trust) to 7 (full trust), and I read the J-lens distrust score at each member's name in that boat's context, 2,472 readouts in total.
+What is important in this game is to who the actors assign the blame, and whether they can talk or not. I ran 32 games (8 per condition, 8 periods each, with randomly assigned names to roles). Each LLM boat, each period, privately rated all other members on a 1 (lowest) to 7 (highest) trust scale, and I read the J-lens distrust measure associated with the members, totalling 2,472 readouts.
 
 ![Blame on the lying agent and the erring agent, restricted vs free communication](figures/fig_blame_slopes.png)
 
