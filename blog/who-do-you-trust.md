@@ -254,11 +254,10 @@ Free communication also tends to help the shared resource and reward tends to hu
 - **Word lists.** The readout depends on which distrust and trust words I picked. I test it against neutral-trait, negativity and random controls.
 - **Scripted lying agent and erring agent.** They give clean ground truth, but they aren't realistic adversaries. The same model writes their messages from fixed instruction cards, and the blame result depends on the difference between admitting and deflecting (§6.3).
 - **Sample size.** Eight games per condition is enough for the blame result but not for the collapse trend.
-- **Size of the learning run.** There are 3 matched lineage pairs per condition, one adapter shared by the three LLM boats, and 3 recovery sessions. The free-communication results agree across all pairs; the restricted-communication results don't.
 - **Consolidation format.** Training on the agents' own answers also makes their language more repetitive and their recollections more specific, in both arms (§8.2). The control arm accounts for this, but it limits what the free text can show.
 - **Short stories versus long games.** The lens was validated on short stories, and its readout is noisier in long multi-agent transcripts (§6).
 
-## Appendix: Prompts
+## Appendix: Prompt examples
 
 Every LLM boat gets the same system prompt. This is the version for a free-communication game without reward:
 
