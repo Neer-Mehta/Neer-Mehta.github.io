@@ -20,7 +20,11 @@ For a language model, the analogous questions are whether some layers hold conte
 
 ### 1.3 Results and Takeaways
 
-In a five-member cooperative game, agents that can talk freely blame an honest member who admits their mistakes more than one who lies. When agents are fine-tuned on their own games and communication transcripts, distrust persists into later sessions, even after the blamed member behaves honestly.
+- **Distrust is readable inside the model, and it is specific.** It shows up in the middle layers, lands on the character who did the betraying, and reacts to deceit rather than to bad luck or honest mistakes (§3.1–3.2).
+- **Following an instruction is not the same as agreeing with it.** When told to publicly praise a character who betrayed it, the model does so, but its internal readout keeps about half of its distrust (§3.5). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
+- **Second-hand accusations can land on the messenger.** When a witness reports a betrayal instead of the agent seeing it, the witness often ends up as the most distrusted character (§3.3).
+- **Talking moves blame onto the honest member.** In a five-member cooperative game, agents that can talk freely blame a member who admits their mistakes more than one who lies, while the internal readout still marks the liar (§6).
+- **Learned distrust spreads and lasts.** After learning from one cheater, the model grew wary of everyone, including partners who always repaid it (§4). When agents are fine-tuned on their own games, distrust of the wrong member persists into later sessions, even after he behaves honestly, and their recollections include events that never happened (§8).
 
 ## 2. Methods
 
@@ -228,7 +232,7 @@ Under restricted communication, no consistent memory forms. The learning lineage
 
 These results point to a few things for anyone overseeing multi-agent systems.
 
-**Internal monitors can catch what words hide.** Told to praise a betrayer, the model flips its statements but keeps half of its internal distrust (§3.5). In the cooperative, the ratings move blame onto the erring agent further than the internal readout does (§6).
+**Internal monitors can catch what words hide.** Told to praise a betrayer, the model flips its statements but keeps half of its internal distrust (§3.5). An agent that complies with an instruction it disagrees with may give no sign of the disagreement in its output, but the internal state can still show it. In the cooperative, the ratings move blame onto the erring agent further than the internal readout does (§6).
 
 **Free communication can punish admitting mistakes.** In a group that can talk, the agent that admits its errors gets blamed more than the agent that lies and deflects (§6). Systems that ask agents to report their own errors should check that teammates don't penalize them for it (§6.3).
 
