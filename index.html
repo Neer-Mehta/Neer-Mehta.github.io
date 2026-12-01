@@ -64,6 +64,7 @@ h1 { font-size: 15px; font-weight: 500; line-height: 24px; }
 .feature img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
 .feature .fbody { padding: 18px 20px 20px; }
 .feature small { color: var(--fg-3); font-size: 13px; }
+.postmeta { color: var(--fg-3); font-size: 13px; margin: -12px 0 28px; }
 .feature h2 { font-size: 18px; line-height: 26px; font-weight: 500; margin: 2px 0 10px; text-wrap: balance; }
 .feature ul { padding-left: 18px; color: var(--fg-2); margin-bottom: 14px; }
 .feature li { margin-bottom: 4px; }
@@ -131,6 +132,7 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
   .bar nav { gap: 16px; }
 }
 </style>
+<script id="gc" data-goatcounter="https://nmm.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -272,6 +274,27 @@ const POSTS = [
 ];
 const EDIT_URL = 'https://github.com/Neer-Mehta/Neer-Mehta.github.io/edit/main/';
 
+/* Page views (GoatCounter). Each view is counted under a readable path, e.g. /blog/<post id>. */
+const GC = 'https://nmm.goatcounter.com';
+let gcLast = null;
+function track(path) {
+  if (path === gcLast) return;
+  gcLast = path;
+  const send = () => window.goatcounter.count({ path, title: document.title });
+  if (window.goatcounter && window.goatcounter.count) send();
+  else document.getElementById('gc').addEventListener('load', send, { once: true });
+}
+async function fillViews(root) {
+  for (const el of root.querySelectorAll('[data-views]')) {
+    try {
+      const r = await fetch(`${GC}/counter/${encodeURIComponent(el.dataset.views)}.json`);
+      if (!r.ok) continue;
+      const j = await r.json();
+      el.textContent = ` · ${j.count} ${j.count === '1' ? 'view' : 'views'}`;
+    } catch (e) {}
+  }
+}
+
 /* Visit the site once with ?edit to show edit links in this browser (?edit=off hides them) */
 let canEdit = false;
 try {
@@ -294,11 +317,12 @@ function renderPage(n) {
   const list = name => `<div class="list">${secByName(name).items.map(i => entryHTML(i, !['Research', 'Projects'].includes(name))).join('')}</div>`;
   const posts = () => `<div class="cards">${POSTS.map(p => `<a class="feature" href="#${p.id}">` +
     (p.image ? `<img src="${esc(p.image)}" alt="">` : '') +
-    `<div class="fbody"><small>${esc(p.when)}</small><h2>${esc(p.title)}</h2>` +
+    `<div class="fbody"><small>${esc(p.when)}<span data-views="/blog/${p.id}"></span></small><h2>${esc(p.title)}</h2>` +
     (p.findings ? `<ul>${p.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
     `<span class="more">Read the post →</span></div></a>`).join('')}</div>`;
   pagev.innerHTML = `<a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
     (n === 'Blog' ? posts() : n === 'Research' ? `<div class="sub-label first">Papers</div>${list('Papers')}<div class="sub-label">Research projects</div>${list('Research')}` : list(n));
+  fillViews(pagev);
 }
 
 async function renderPost(p) {
@@ -315,6 +339,8 @@ async function renderPost(p) {
   const base = p.file.slice(0, p.file.lastIndexOf('/') + 1);
   body.querySelectorAll('img').forEach(img => { const src = img.getAttribute('src'); if (!/^(https?:|data:|\/)/.test(src)) img.src = base + src; });
   body.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  const h1 = body.querySelector('h1');
+  if (h1) { h1.insertAdjacentHTML('afterend', `<p class="postmeta">${esc(p.when)}<span data-views="/blog/${p.id}"></span></p>`); fillViews(body); }
   body.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table'; t.replaceWith(w); w.appendChild(t); });
   body.querySelectorAll('p').forEach(p => {
     if (/^Figure \d+:/.test(p.textContent)) {
@@ -346,6 +372,7 @@ function apply() {
   else { show(home); document.title = 'Neer Mehta'; }
   links().forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
   window.scrollTo(0, 0);
+  track(post ? '/blog/' + post.id : (it && !it.href) || pg ? '/' + h : '/');
 }
 window.addEventListener('hashchange', apply);
 window.addEventListener('keydown', e => {
