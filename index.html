@@ -59,17 +59,19 @@ h1 { font-size: 15px; font-weight: 500; line-height: 24px; }
 .back:hover { color: var(--fg); }
 .sub-label { color: var(--fg-3); margin: 48px 0 20px; }
 .cards { display: flex; flex-direction: column; gap: 24px; }
-.feature { display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.feature { display: grid; grid-template-columns: 220px 1fr; align-items: center; border: 1px solid var(--line); border-radius: 6px; background: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
 .feature:hover { border-color: var(--fg-3); box-shadow: 0 6px 20px -12px rgba(0, 0, 0, .25); }
-.feature img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
-.feature .fbody { padding: 18px 20px 20px; }
-.feature small { color: var(--fg-3); font-size: 13px; }
+.feature img { display: block; width: 100%; height: auto; padding: 10px; }
+@media (max-width: 600px) { .feature { grid-template-columns: 1fr; } .feature img { max-width: 280px; margin: 0 auto; } }
+.feature .fbody { padding: 14px 18px 14px 6px; }
+.feature small { color: var(--fg-3); font-size: 12px; }
 .postmeta { color: var(--fg-3); font-size: 13px; margin: -12px 0 28px; }
 .views { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; }
 .views svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.feature h2 { font-size: 18px; line-height: 26px; font-weight: 500; margin: 2px 0 10px; text-wrap: balance; }
-.feature ul { padding-left: 18px; color: var(--fg-2); margin-bottom: 14px; }
-.feature li { margin-bottom: 4px; }
+.feature h2 { font-size: 16px; line-height: 22px; font-weight: 500; margin: 2px 0 6px; text-wrap: balance; }
+.feature ul { padding-left: 16px; color: var(--fg-2); font-size: 13px; line-height: 19px; margin-bottom: 8px; }
+.feature li { margin-bottom: 2px; }
+.feature .more { font-size: 13px; }
 .feature .more { border-bottom: 1px solid var(--ul); transition: border-color .15s; }
 .feature:hover .more { border-color: var(--fg); }
 .sub-label.first { margin-top: 0; }
