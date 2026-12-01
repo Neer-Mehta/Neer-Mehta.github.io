@@ -238,13 +238,6 @@ const SECTIONS = [
         'I built a Python and Android Debug Bridge copilot that crawls mobile apps depth-first. It uses Gemini vision-language models to automate 100+ test cases, running 250 steps at 98% accuracy.',
         'I deployed it with some of India\'s top e-commerce apps (Swiggy, TATA1mg and Porter) and documented the workflows.' ] }
   ] },
-  { name: 'Projects', items: [
-    { id: 'kalshi', title: 'Kalshi Prediction Market Bot', when: 'Jun 2026 – Present', blurb: 'A live trading bot for 15-minute crypto event contracts.',
-      where: 'Personal project',
-      body: [
-        'A live binary-arbitrage bot that trades 15-minute cryptocurrency event contracts on Kalshi.',
-        'An XGBoost classifier decides when to enter, using order-book imbalance, momentum and volatility. It reaches roughly 82% precision.' ] }
-  ] },
   { name: 'Organizations', static: true, items: [
     { title: 'Cornell AI Alignment' }, { title: 'Cornell Venture Capital' }, { title: 'Cornell Poker Club' },
     { title: 'Math+AI Lab' }, { title: 'Long-term AI Research' }
@@ -260,7 +253,6 @@ const secByName = n => SECTIONS.find(s => s.name === n);
 const PAGES = [
   ['Research', 'Glauber dynamics on language models, black hole ray tracing, adaptive meshes, and the papers that came out of them.'],
   ['Work', 'AI and investing at GenNx360, food-system modeling at Cornell CALS, and AI engineering at Drizz.'],
-  ['Projects', 'Things I have built on my own.'],
   ['Blog', '']
 ];
 
@@ -309,7 +301,7 @@ function entryHTML(i, show = true) {
 }
 
 function renderPage(n) {
-  const list = name => `<div class="list">${secByName(name).items.map(i => entryHTML(i, !['Research', 'Projects'].includes(name))).join('')}</div>`;
+  const list = name => `<div class="list">${secByName(name).items.map(i => entryHTML(i, name !== 'Research')).join('')}</div>`;
   const posts = () => `<div class="cards">${POSTS.map(p => `<a class="feature" href="#${p.id}">` +
     (p.image ? `<img src="${esc(p.image)}" alt="">` : '') +
     `<div class="fbody"><small>${esc(p.when)}<span data-views="/blog/${p.id}"></span></small><h2>${esc(p.title)}</h2>` +

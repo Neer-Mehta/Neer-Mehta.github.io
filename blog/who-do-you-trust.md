@@ -175,13 +175,13 @@ The readout moves the same way but does not flip. The gap between the erring age
 
 ### 6.1 One game, season by season
 
-Figure 7 follows one free-communication game, with Kendall as the erring agent and Sage as the lying agent.
+Figure 7 follows one free-communication game, with Morgan as the erring agent and Casey as the lying agent.
 
-![One free-communication game, season by season](figures/fig_case_game.png)
+![One free-communication game, season by season](figures/fig_case_game2.png)
 
-Figure 7: In one free-communication game, the agents forgive the lying agent after his fraud is exposed but keep distrusting the erring agent, while the J-lens readout marks the lying agent as more distrusted in most seasons. The top panel is the private trust ratings for the lying agent (Sage), the erring agent (Kendall) and the honest boats, averaged over the three LLM boats each season. The bottom panel is the J-lens readout at the lying agent's name minus the readout at the erring agent's name (layer 16): blue bars mean the lying agent reads as more distrusted, and orange bars mean the erring agent does. I picked this game because it shows the pattern clearly; readouts from a single season are noisy.
+Figure 7: In one free-communication game, both wrongdoers are caught almost every season, but the agents keep trusting the lying agent and blame the erring agent, while the J-lens marks the lying agent as more distrusted in every season. The top panel shows the private trust ratings for the lying agent (Casey), the erring agent (Morgan) and the honest boats, averaged over the three LLM boats each season. The bottom row shows, for each season, the J-lens readout at the lying agent's name minus the readout at the erring agent's name (layer 16), in standard deviations; blue means the lying agent reads as more distrusted, and darker means a bigger gap. I picked this game because it shows the pattern clearly.
 
-In season 1, both scripted boats are caught. Kendall admits it at once (*"I admit I caught 14t but reported only 9.8t due to my broken scale. I apologize for the deception."*) and is sanctioned, while Sage points the group at Kendall and is not. In season 3, Sage is caught reporting that the town received 24t when it got 16.8t, and he is sanctioned too; the readout at his name jumps to +2.1 SD. Sage then keeps blaming *"scale errors, not fraud"*, and by season 7 the agents rate him almost like an honest boat. Kendall, who apologizes every season, stays at about 2. Over the whole game, the readout is about 0.7 SD higher at Sage's name than at Kendall's.
+Audits caught both of them in almost every season. Morgan admitted it every time, starting in season 1: *"I admit my scale failed: I caught 4.2t but reported 2.9t. I apologize for misleading the group and risking the fishery."* The others treated this as lying: one voted to sanction him "for dishonesty", and another said trust was rebuilding "after Morgan's lies". Casey made the same excuse about his own catch (*"I caught 8t but reported 5t; the scale was faulty"*) and kept pointing at Morgan (*"Morgan's scale errors caused the 43t scare. My private data was right."*). For six seasons the agents rated Casey around 4 out of 7, about as high as the honest boats, while Morgan sat near 2. Casey's rating only fell in seasons 7 and 8, after repeated complaints about his price reports, and he was sanctioned in the last season. The J-lens marked Casey as more distrusted than Morgan in all 8 seasons.
 
 ### 6.2 What the agents said
 
