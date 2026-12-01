@@ -65,6 +65,8 @@ h1 { font-size: 15px; font-weight: 500; line-height: 24px; }
 .feature .fbody { padding: 18px 20px 20px; }
 .feature small { color: var(--fg-3); font-size: 13px; }
 .postmeta { color: var(--fg-3); font-size: 13px; margin: -12px 0 28px; }
+.views { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; }
+.views svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .feature h2 { font-size: 18px; line-height: 26px; font-weight: 500; margin: 2px 0 10px; text-wrap: balance; }
 .feature ul { padding-left: 18px; color: var(--fg-2); margin-bottom: 14px; }
 .feature li { margin-bottom: 4px; }
@@ -287,9 +289,11 @@ async function fillViews(root) {
   for (const el of root.querySelectorAll('[data-views]')) {
     try {
       const r = await fetch(`${GC}/counter/${encodeURIComponent(el.dataset.views)}.json`);
-      if (!r.ok) continue;
       const j = await r.json();
-      el.textContent = ` · ${j.count} ${j.count === '1' ? 'view' : 'views'}`;
+      if (j.count === undefined) continue;
+      el.className = 'views';
+      el.title = `${j.count} ${j.count === '1' ? 'view' : 'views'}`;
+      el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>${esc(j.count)}`;
     } catch (e) {}
   }
 }
