@@ -272,7 +272,6 @@ const POSTS = [
       'Agents fine-tuned on their own games keep distrusting the blamed agent long after it starts behaving honestly.'
     ] }
 ];
-const EDIT_URL = 'https://github.com/Neer-Mehta/Neer-Mehta.github.io/edit/main/';
 
 /* Page views (GoatCounter). Each view is counted under a readable path, e.g. /blog/<post id>. */
 const GC = 'https://nmm.goatcounter.com';
@@ -294,14 +293,6 @@ async function fillViews(root) {
     } catch (e) {}
   }
 }
-
-/* Visit the site once with ?edit to show edit links in this browser (?edit=off hides them) */
-let canEdit = false;
-try {
-  const q = new URLSearchParams(location.search);
-  if (q.has('edit')) localStorage.setItem('nm-edit', q.get('edit') === 'off' ? '0' : '1');
-  canEdit = localStorage.getItem('nm-edit') === '1';
-} catch (e) {}
 
 const nav = document.getElementById('nav'), links = () => [...nav.querySelectorAll('a')];
 nav.innerHTML = PAGES.map(([n]) => `<a href="#${slug(n)}" data-sec="${slug(n)}">${n}</a>`).join('');
@@ -326,7 +317,7 @@ function renderPage(n) {
 }
 
 async function renderPost(p) {
-  postv.innerHTML = `<div class="bar2"><a class="back" href="#blog">← Blog</a>${canEdit ? `<a class="ul" href="${EDIT_URL}${p.file}" target="_blank" rel="noopener">Edit this post ↗</a>` : ''}</div><article class="md"><p>Loading…</p></article>`;
+  postv.innerHTML = `<div class="bar2"><a class="back" href="#blog">← Blog</a></div><article class="md"><p>Loading…</p></article>`;
   const body = postv.querySelector('.md');
   try {
     const r = await fetch(p.file, { cache: 'no-cache' });
