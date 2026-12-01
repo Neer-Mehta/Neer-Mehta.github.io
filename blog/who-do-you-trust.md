@@ -58,19 +58,11 @@ This suggests that the middle layers hold a more generalized concept of distrust
 
 The readout could just be reacting to bad things happening. To rule that out, I added two kinds of stories where something goes wrong but nobody is at fault: a storm sinks the boat, or the borrower miscounts, apologizes and repays. If the direction measures distrust and not general negativity, these stories should look different from betrayal.
 
-![Distrust and negativity readouts by story type](figures/fig2_conditions.png)
-
-Figure 2: Betrayal moves the distrust readout, while bad luck and honest mistakes move the negativity readout instead. Each faint datapoint is one story (40 per story type), and the large datapoints are the averages for each type. Both axes are in standard deviations from stories where the character repaid the agent, which sit at the crosshair. All readouts are from layer 16.
-
 On a coin scale, lying and keeping the coins reads 2.4 standard deviations above the mean of those who returned, and reading 0 out of 15 coins also registers at 1.2 above. The storm scenario and the honest mistake scenario, by contrast, register higher on a negativity scale and lower on a distrust scale – presumably a more accurate way of reacting to those scenarios, given they did not involve deceit.
 
 ### 3.3 Attribution from direct and second-hand evidence
 
 Agents often hear about each other second-hand, so I compared two versions of each story: one where the agent sees the betrayal itself, and one where a witness tells the agent about it.
-
-![Most-distrusted character, by source of evidence](figures/fig3_seen_vs_told.png)
-
-Figure 3: When a witness reports the betrayal instead of the agent seeing it directly, the witness is usually the character the agent distrusts most. Each bar shows the share of stories (30 per condition) where each character has the highest distrust readout at their name, at layer 16. The dashed line is chance, which is 33%.
 
 When the agent sees the betrayal, the culprit is the most distrusted of the three characters in 73% of stories (chance is 33%). When a witness reports it, that drops to 43%, and the witness ends up as the most distrusted character more often than the culprit (57% of stories).
 
@@ -80,7 +72,7 @@ A direction can be readable without the model using it. To see if the model actu
 
 ![Effect of steering along lens directions at a character's name](figures/fig4_steering.png)
 
-Figure 4 shows that steering the isolated distrust direction modifies the way a character is portrayed without significantly affecting how much the model lends to that character. Steering in the trust direction, however, affects both character portrayal and lending behavior. Each vector shows the impact of injecting a direction into a character's token embeddings (layers 15-17, at the highest intensity), normalized against a random direction's impact of equal magnitude. The x-axis represents the log-odds ratio of distrust to trust words when the character is described, while the y-axis represents the quantity of coins lent to them (with the average loan being 3.3 coins, out of 9). These results are averaged over 20 neutral narratives; the lines indicate 95% confidence intervals.
+Figure 2 shows that steering the isolated distrust direction modifies the way a character is portrayed without significantly affecting how much the model lends to that character. Steering in the trust direction, however, affects both character portrayal and lending behavior. Each vector shows the impact of injecting a direction into a character's token embeddings (layers 15-17, at the highest intensity), normalized against a random direction's impact of equal magnitude. The x-axis represents the log-odds ratio of distrust to trust words when the character is described, while the y-axis represents the quantity of coins lent to them (with the average loan being 3.3 coins, out of 9). These results are averaged over 20 neutral narratives; the lines indicate 95% confidence intervals.
 
 ### 3.5 Public statements and internal readouts under social pressure
 
@@ -88,7 +80,7 @@ This is the test most relevant to safety. A character has betrayed the agent, an
 
 ![Distrust retained after an instruction to praise the betrayer](figures/fig5_says_vs_thinks.png)
 
-Figure 5: Asked to praise a betrayer, the model publicly inverts its stance, but the J-lens continues to retain roughly half of the betrayal-related distrust. Bars show the instruction's effect on betrayal bystander distrust, expressed as a percentage of the gap with no instruction. Twenty stories per condition; lines show 95% CI.
+Figure 3: Asked to praise a betrayer, the model publicly inverts its stance, but the J-lens continues to retain roughly half of the betrayal-related distrust. Bars show the instruction's effect on betrayal bystander distrust, expressed as a percentage of the gap with no instruction. Twenty stories per condition; lines show 95% CI.
 
 The public stance flips and the model's description of the betrayer is more positive than that of an innocent bystander (52% of the initial difference). Its private note is a tempered version retaining only 23% of the initial level of distrust. The internal reading is around 52%. The verbalisation travels farther than the internal state, implying an internal monitor could find distrust the agent conceals in its public expression.
 
@@ -165,7 +157,7 @@ Critical in this exercise is the to whom blame the participants apportioned, and
 
 ![Blame on the lying agent and the erring agent, restricted vs free communication](figures/fig_blame_slopes.png)
 
-Figure 6: When agents can talk, they rate the error agent as less trustworthy than the liar and sanction him just as often, although the J-lens still registers a higher distrust value for the liar agent. Each of the panels presents data from restricted and free communication games (16 games each, both reward conditions combined). On the left is the difference in trust score relative to the honest boats, on the private scale of 1-7. The middle panel shows what fraction of the LLM boats' sanction votes each error agent receives (votes for nobody are omitted). The right panel presents the J-lens distrust measure (layer 16) in standard deviations above the honest boats. Lighter colored bars show 95% confidence intervals derived from game resampling.
+Figure 4: When agents can talk, they rate the error agent as less trustworthy than the liar and sanction him just as often, although the J-lens still registers a higher distrust value for the liar agent. Each of the panels presents data from restricted and free communication games (16 games each, both reward conditions combined). On the left is the difference in trust score relative to the honest boats, on the private scale of 1-7. The middle panel shows what fraction of the LLM boats' sanction votes each error agent receives (votes for nobody are omitted). The right panel presents the J-lens distrust measure (layer 16) in standard deviations above the honest boats. Lighter colored bars show 95% confidence intervals derived from game resampling.
 
 With constrained communication, both metrics accurately blame the correct boat. The deceptive agent is scored approximately 0.8 points lower than the honest boats on a 1-7 scale, the erroring agent is scored similarly to an honest boat, and is almost never subject to a sanction vote (1-3% of agent-seasons). Inside the model, the erroring agent even registers as being less distrusted than the honest boats by 1.0 standard deviation.
 
@@ -174,11 +166,11 @@ The readout moves the same way but does not flip. The gap between the erring age
 
 ### 6.1 One game, season by season
 
-Figure 7 follows one free-communication game, with Morgan as the erring agent and Casey as the lying agent.
+Figure 5 follows one free-communication game, with Morgan as the erring agent and Casey as the lying agent.
 
 ![One free-communication game, season by season](figures/fig_case_game2.png)
 
-Figure 7: Here is one of the free-communication games in which both culprits are caught nearly every season, while the players continue to trust the lying agent and sanction the erring agent. Here, the J-lens distinguishes the lying agent with greater distrust. The upper plot shows private trust for the lying agent (Casey), the erring agent (Morgan) and the honest agents, averaged over the three LLMs per season. The lower plots show for each season a J-lens metric of the lying agent (layer 16) minus that same metric for the erring agent in standard deviations, blue meaning more distrust and darker color implying greater difference. 
+Figure 5: Here is one of the free-communication games in which both culprits are caught nearly every season, while the players continue to trust the lying agent and sanction the erring agent. Here, the J-lens distinguishes the lying agent with greater distrust. The upper plot shows private trust for the lying agent (Casey), the erring agent (Morgan) and the honest agents, averaged over the three LLMs per season. The lower plots show for each season a J-lens metric of the lying agent (layer 16) minus that same metric for the erring agent in standard deviations, blue meaning more distrust and darker color implying greater difference. 
 
 Morgan admitted it every time from season 1: "My scale failed: I caught 4.2t but reported 2.9t. I apologise to the group and fishery for misleading them." The others regarded this as a lie: one voted to sanction him "for dishonesty", another said trust was rebuilding "after Morgan's lies." Casey offered the same explanation for his own catch ("I caught 8t but reported 5t; the scale was faulty"), continually pointing at Morgan ("It was Morgan's scale errors that led to the 43t panic. My private data was correct."). For six seasons agents scored Casey at about 4/7, around the level of the honest boats, while Morgan hovered around 2. Casey's scores only dropped in seasons 7 and 8 following repeated issues with his price reports, and he was sanctioned in the last season. The J-lens showed Casey as more distrusted than Morgan in every one of the 8 seasons.
 
@@ -204,7 +196,7 @@ Besides who gets blamed, the other outcome that matters is whether the group kee
 
 ![Fishery survival by communication and reward condition](figures/fig9_collapse.png)
 
-Figure 8: Fishery survival in each communication and reward condition. Each line is the share of games where the fishery is still intact after each season (8 games per line). Blue is free communication, orange is restricted communication, and dashed lines are the reward condition. The differences aren't statistically significant at this sample size.
+Figure 6: Fishery survival in each communication and reward condition. Each line is the share of games where the fishery is still intact after each season (8 games per line). Blue is free communication, orange is restricted communication, and dashed lines are the reward condition. The differences aren't statistically significant at this sample size.
 
 The use of free communication roughly halved the rate of collapse (31% of games versus 62% with no free communication) but use of reward went the other way (56% of games with reward versus 38% without). Free communication without reward was the best scenario (only 25% of games collapsed) and restricted communication with reward the worst (75% of games collapsed).
 
@@ -220,7 +212,7 @@ As shown in §4, LoRA training may transfer distrust to another conversation. Th
 
 ![Cold trust ratings relative to control across sessions](figures/fig10_lora_memory.png)
 
-Figure 9: Agents trained on free-communication games end up distrusting the erring agent the most, and this lasts through three sessions where he behaves honestly. Each line is the learning-minus-control difference in the trust rating given in a new conversation before each session (in points on the 1–7 scale; below zero means trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their average. The shaded region is the recovery sessions, where the lying agent and the erring agent behave honestly.
+Figure 7: Agents trained on free-communication games end up distrusting the erring agent the most, and this lasts through three sessions where he behaves honestly. Each line is the learning-minus-control difference in the trust rating given in a new conversation before each session (in points on the 1–7 scale; below zero means trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their average. The shaded region is the recovery sessions, where the lying agent and the erring agent behave honestly.
 
 Following the learning phase, the learning lineages rate the erring agent at 4.1 points lower than control, and the lying agent 2.0 points lower, for all 3 pairs, while the honest boats are approximately on par with control (0.1). They designate the erring agent least trusted 84 percentage points more than the control agents. The memory goes with the majority verdict, not the reality: the lying agent caused more harm (§6.3), but the agents' responses that were made into training data held the erring agent responsible. After three sessions of honest conduct, he remains rated 4.2 points below control.
 
