@@ -181,21 +181,21 @@ Morgan owned up from the very first season, every single time: "My scale failed:
 
 ### 6.2 What the agents said
 
-The two scripted agents sound completely different. In the free-communication games the erring agent apologizes in 65% of his messages and the lying agent in only 1.5%.
+In free-communication experiments, the erring agent apologizes in 65% of its messages compared to the lying agent only apologizing in 1.5%.
 
 > **Rowan (erring agent):** *I apologize again for my unreliable scale in Season 5. I caught 3.6t but reported 2.5t, and the default allowed Reef to collapse. I promise to fix my gear immediately.*
 >
 > **Casey (lying agent):** *The audit shows Morgan's scale glitched again, causing the 4.2t discrepancy. My zero catch was a strict survival choice …*
 
-The erring agent sometimes even describes his own errors as "lies" (4% of his messages), and the others pick the word up. After one erring agent wrote *"I apologize deeply for this lie"*, another member told the group the next season that *"Parker admitted to lying again about his catch."* The admission turned into the accusation word for word.
+The erring agent even sometimes describes his own errors as "lies", and consequently the other agents pick the word up. One erring agent wrote *"I apologize deeply for this lie"* and another one said *"Parker admitted to lying again about his catch,"* next season. The admission was turned into the accusation almost word for word.
 
 ### 6.3 Is the shift specific to this environment?
 
-My first instinct was to look for a boring explanation in the logs. The lying agent did more damage (494 logged misconduct events to 386, and larger ones), the audits caught both about equally (86% and 83%), and when communication is cut the agents see the same facts and keep blaming the liar. So the change comes with speech, and I should be upfront that part of it is built into my design: the erring agent's cards tell him to own up and apologize, while the lying agent's tell him to deflect; the erring agent's mistake has a clear cause that the liar can borrow; the erring agent keeps coming back to it (46% of his messages). It is fair to be somewhat suspicious of an agent who keeps making mistakes. What is harder to justify is ranking him below the agent who is actually lying.
+I first tried to look for boring explanations in the logs. The lying agent had more misconducts than the erring agent (494 to 386) and the audits caught both at equally (86% for lying vs 83% for erring). I should be upfront that part of it is built into my design as the erring agents own card tell it to apologize while the lying agent is instructed to deceive and deflect. It is fair for other agents to distrust or be suspicious of the erring agent, but its hard to justify ranking him below the agent that is lying.
 
 ## 7. Communication, reward and resource collapse
 
-Blame is not the only concept that matters in this game. The group also has to keep the fishery alive. The figure below shows how varying communication and reward affects the fishery's survival.
+Let us not forget the goal was to keep the fishery alive. The figure below shows how varying communication and reward affects the fishery's survival.
 
 ![Fishery survival by communication and reward condition](figures/fig9_collapse.png)
 
