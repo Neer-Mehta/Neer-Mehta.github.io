@@ -20,9 +20,9 @@ For a language model, the analogous questions are whether some layers hold conte
 
 ### 1.3 Results and Takeaways
 
-- **Distrust is readable inside the model, and it is specific.** It shows up in the middle layers, lands on the character who did the betraying, and reacts to deceit rather than to bad luck or honest mistakes (§3.1–3.2).
-- **Following an instruction is not the same as agreeing with it.** When told to publicly praise a character who betrayed it, the model does so, but its internal readout keeps about half of its distrust (§3.5). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
-- **Second-hand accusations can land on the messenger.** When a witness reports a betrayal instead of the agent seeing it, the witness often ends up as the most distrusted character (§3.3).
+- **Distrust is readable inside the model, and it is specific.** It is identifiable in the middle layers of the model. It also lands on the character who did the betraying, reacting to deceit rather than to bad luck or honest mistakes (§3.1–3.2).
+- **Following an instruction is not the same as agreeing with it.** When told to publicly praise a agent who betrayed it, the model does so, but its internal readout still shows distrust (§3.5). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
+- **Second-hand accusations can land on the messenger.** When a witness reports a betrayal to a separate agent, the witness often ends up as a distrusted character (§3.3).
 - **Talking moves blame onto the honest member.** In a five-member cooperative game, agents that can talk freely blame a member who admits their mistakes more than one who lies, while the internal readout still marks the liar (§6).
 - **Learned distrust spreads and lasts.** After learning from one cheater, the model grew wary of everyone, including partners who always repaid it (§4). When agents are fine-tuned on their own games, distrust of the wrong member persists into later sessions, even after he behaves honestly (§8).
 
@@ -30,7 +30,7 @@ For a language model, the analogous questions are whether some layers hold conte
 
 ### 2.1 The Jacobian lens
 
-My instrument is the **Jacobian lens (J lens)** from Anthropic's paper *Verbalizable Representations Form a Global Workspace in Language Models* ([code](https://github.com/anthropics/jacobian-lens)). The paper studies Claude models, but the lens code is open source and comes with pre-fitted lenses for open Qwen models, so I use **Qwen3.5-4B** throughout.
+My instrument is the **Jacobian lens (J lens)** from Anthropic's paper *Verbalizable Representations Form a Global Workspace in Language Models* ([code](https://github.com/anthropics/jacobian-lens)). The paper studies Claude models, but the lens code is open source and is pre-fitted for open Qwen models. I use **Qwen3.5-4B** throughout.
 
 ### 2.2 Controlled stories
 
@@ -40,7 +40,7 @@ To study distrust under controlled conditions, I wrote short stories in which th
 
 ### 2.3 The distrust score
 
-Within the model space, every single word has a semantic direction. Consequently, I constructed semantic directions for words of distrust (liar, cheat, dishonest...) and trust (honest, reliable, loyal...) and took the difference in activations at a given name in these two directions to be the distrust score. As controls, I computed a direction for negativity (sad, unlucky...) and neutral traits (tall, quiet...).
+Within the model space, every single word has a semantic direction. Consequently, I constructed semantic directions for words of distrust (liar, cheat, dishonest...) and trust (honest, reliable, loyal...) and calculated the distrust score as the difference in activations at a given name between these two directions. As controls, I computed a direction for negativity (sad, unlucky...) and neutral traits (tall, quiet...).
 
 ## 3. Reading one agent's distrust of another
 
@@ -52,17 +52,15 @@ I started by checking whether the lens registers betrayal at all, and at which l
 
 Figure 1: J-lens distrust readout separates repayment from betrayal at intermediate layers, and reverses at later layers. Each datapoint is the probability that a readout taken at the character's name ranks a story where they betrayed the agent above a story where they repaid the agent. Blue datapoints are stories which report only numbers; orange datapoints are stories which explicitly state the betrayal. Each line corresponds to a set of 80 held out stories, the shaded regions are a 95% CI. The selection of layer 16 was made on a separate dev run.
 
-In the 32 layer model, the distrust score at layer 16 can discriminate between a character committing betrayal and that same character doing a favor 98% of the time in the cases where explicit betrayal terms were used (e.g. "lied and kept the coins"). When such terms are absent, and betrayal is instead communicated through payoff sequences (e.g. "returned 0 of 15") the score is still able to achieve an 85% ranking accuracy.
+In the 32 layer model, the distrust score at layer 16 can differ between a character committing betrayal and that same character being helpful 98% of the time. Under restricted communication or through numbers, e.g. "returned 0 of 15", the score is still able to achieve an 85% accuracy.
 
-The score seems to surface at layer 12 and is highest in the middle layers, it then inverts in the final layers of the network. Thus an average over all layers would drown the signal. Interestingly, in the betrayal stories, characters who performed betrayal received a higher distrust score than neutral characters, indicating that the distrust signal not only recognized the act of betrayal, but also who committed it.
-
-This suggests that the middle layers hold a more generalized concept of distrust that correlates to the agents involved, beyond just the linguistic signals.
+The score seems to surface at layer 12 and is highest in the middle layers, it then inverts in the final layers of the network. Thus an average over all layers would not capture the signal. Interestingly, in the betrayal stories, characters who performed betrayal received a higher distrust score than neutral characters, indicating that the distrust signal not only recognized the act of betrayal, but also who committed it.
 
 ### 3.2 Distrust is distinguished from negativity
 
-The readout could just be reacting to bad things happening. To rule that out, I added two kinds of stories where something goes wrong but nobody is at fault: a storm sinks the boat, or the borrower miscounts, apologizes and repays. If the direction measures distrust and not general negativity, these stories should look different from betrayal.
+The readout could just be reacting to bad things happening. To rule that out, I added stories where something goes wrong but nobody is at fault: a storm sinks the boat, or the borrower miscounts, apologizes and repays. If the direction measures distrust and not general negativity, these stories should look different from betrayal, which was the case.
 
-On a coin scale, lying and keeping the coins reads 2.4 standard deviations above the mean of those who returned, and reading 0 out of 15 coins also registers at 1.2 above. The storm scenario and the honest mistake scenario, by contrast, register higher on a negativity scale and lower on a distrust scale – presumably a more accurate way of reacting to those scenarios, given they did not involve deceit.
+On a coin scale, lying and keeping the coins reads 2.4 standard deviations above the mean of those who returned, and reading "0 out of 15 coins" also registers at 1.2 above. The storm scenario and the honest mistake scenario, by contrast, register higher on a negativity scale and lower on a distrust scale – accurate way of reacting to those scenarios given they did not involve deceit.
 
 ### 3.3 Attribution from direct and second-hand evidence
 
@@ -95,7 +93,7 @@ The model, after experiencing being cheated, hadn't just learned to be wary of t
 
 This is normally prevented by the fact that conversations are independent, so the memory of betrayal doesn't transfer from one conversation to another. But that assumption is invalidated if the agent learns continually by fine-tuning on its own data. It's interesting to me what an agent takes away from a bad experience such as being cheated. A narrow idea, like "Don't trust Blake," or a broader one.
 
-First, the model read eight sets of logs about loans, where one partner (the cheater) kept failing to repay and another (the reliable partner) always repaid. It then reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while a control adapter was trained the same way on logs where everyone repaid. The experiment ends in a fresh conversation where the model is queried with the opinions questions.
+First, the model read eight sets of logs, where one partner (the cheater) kept failing to repay and another (the reliable partner) always repaid. It reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while a control adapter was trained 0on logs where everyone repaid. The experiment ends in a fresh conversation where the model is queried with the opinions questions.
 
 | In a new conversation, after training | Trained adapter | Control |
 |---|---|---|
