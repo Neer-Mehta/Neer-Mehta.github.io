@@ -299,7 +299,7 @@ function renderPage(n) {
   const list = name => `<div class="list">${secByName(name).items.map(i => entryHTML(i, name !== 'Research')).join('')}</div>`;
   const posts = () => `<div class="cards">${POSTS.map(p => `<a class="feature" href="#${p.id}">` +
     (p.image ? `<img src="${esc(p.image)}" alt="">` : '') +
-    `<div class="fbody"><small>${esc(p.when)}<span data-views="/blog/${p.id}"></span></small><h2>${esc(p.title)}</h2>` +
+    `<div class="fbody"><small>${esc(p.when)}<span data-views="TOTAL"></span></small><h2>${esc(p.title)}</h2>` +
     (p.findings ? `<ul>${p.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
     `<span class="more">Read the post →</span></div></a>`).join('')}</div>`;
   pagev.innerHTML = `<a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
@@ -322,7 +322,7 @@ async function renderPost(p) {
   body.querySelectorAll('img').forEach(img => { const src = img.getAttribute('src'); if (!/^(https?:|data:|\/)/.test(src)) img.src = base + src; });
   body.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   const h1 = body.querySelector('h1');
-  if (h1) { h1.insertAdjacentHTML('afterend', `<p class="postmeta">${esc(p.when)}<span data-views="/blog/${p.id}"></span></p>`); fillViews(body); }
+  if (h1) { h1.insertAdjacentHTML('afterend', `<p class="postmeta">${esc(p.when)}<span data-views="TOTAL"></span></p>`); fillViews(body); }
   body.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table'; t.replaceWith(w); w.appendChild(t); });
   body.querySelectorAll('p').forEach(p => {
     if (/^Figure \d+:/.test(p.textContent)) {
