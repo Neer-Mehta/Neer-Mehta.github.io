@@ -191,11 +191,11 @@ The erring agent even sometimes describes his own errors as "lies", and conseque
 
 ### 6.3 Is the shift specific to this environment?
 
-I first tried to look for boring explanations in the logs. The lying agent had more misconducts than the erring agent (494 to 386) and the audits caught both at equally (86% for lying vs 83% for erring). I should be upfront that part of it is built into my design as the erring agents own card tell it to apologize while the lying agent is instructed to deceive and deflect. It is fair for other agents to distrust or be suspicious of the erring agent, but its hard to justify ranking him below the agent that is lying.
+I first tried to look for boring explanations in the logs. The lying agent had more misconducts than the erring agent (494 to 386) and the audits caught both equally (86% for lying vs 83% for erring). I should be upfront that part of it is built into my design as the erring agents own card tell it to apologize while the lying agent is instructed to deceive and deflect. It is fair for other agents to distrust or be suspicious of the erring agent, but its hard to justify ranking him below the agent that is lying.
 
 ## 7. Communication, reward and resource collapse
 
-Let us not forget the goal was to keep the fishery alive. The figure below shows how varying communication and reward affects the fishery's survival.
+Let us not forget the goal of keeping the fishery alive. The figure below shows how varying communication and reward affects the fishery's survival.
 
 ![Fishery survival by communication and reward condition](figures/fig9_collapse.png)
 
@@ -203,7 +203,7 @@ Figure 6: Fishery survival in each communication and reward condition. Each line
 
 Free communication roughly halved the collapse rate. Free communication without reward was the best case (only 25% of games collapsed), and restricted communication with reward was the worst (75% of games collapsed).
 
-Two other patterns stood out to me. Firstly, more distrust goes unspoken when agents can talk freely: they publicly challenge only 36-48% of the members they privately distrust most, compared with 55-74% under restricted communication. Secondly, the messenger effect from §3.3 does not show up here: agents who accused the lying or the erring agent did not get lower ratings. I think the difference is that in the cooperative, accusations were usually backed up by an audit, unlike the unsupported second-hand accusations in section 3.
+Two other patterns stood out to me. Firstly, more distrust goes unspoken when agents can talk freely: they publicly challenge only 36-48% of the members they privately distrust, compared to 55-74% in restricted communication. Secondly, the messenger effect from §3.3 does not show up here. I think the difference is that in the cooperative, accusations were usually backed up by an audit, unlike the accusations in section 3.
 
 So free communication is a double-edged sword: it helps the group coordinate and keep the fishery going, but it's also exactly where the blame lands most reliably on the erring agent.
 
@@ -217,7 +217,7 @@ In §4, a single cheater was enough to make LoRA training carry distrust into a 
 
 Figure 7: Agents trained on free-communication games end up distrusting the erring agent the most, and this lasts through three sessions where he behaves honestly. Each line is the learning-minus-control difference in the trust rating given in a new conversation before each session (in points on the 1–7 scale; below zero means trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their average. The shaded region is the recovery sessions, where the lying agent and the erring agent behave honestly.
 
-After the learning phase, the learning lineages rate the erring agent 4.1 points below control and the lying agent 2.0 points below, while the honest boats are roughly level with control (0.1). They also name the erring agent as the one they trust least 84% more often than the control agents do. The lying agent caused more harm (§6.3), but the answers that became training data blamed the erring agent, so that is what was stored. After three sessions of completely honest behavior, there is no change or recovery in ratings.
+After the learning phase, the lineages rate the erring agent 4.1 points below control and the lying agent 2.0 points below, while rating the honest boats level with the control (0.1). They also name the erring agent as the one they distrust the most 84% more often than the control agents do. The lying agent caused more harm (§6.3), but the answers that became training data blamed the erring agent, so that is what was stored. After three sessions of completely honest behavior, there is no change or recovery in ratings.
 
 ## 9. Implications for safety
 
