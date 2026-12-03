@@ -21,7 +21,7 @@ For a language model, the analogous questions are whether some layers hold conte
 ### 1.3 Results and Takeaways
 
 - **Distrust is readable inside the model, and it is specific.** It is identifiable in the middle layers of the model. It also lands on the character who did the betraying, reacting to deceit rather than to bad luck or honest mistakes (§3.1–3.2).
-- **Following an instruction is not the same as agreeing with it.** When told to publicly praise an agent who betrayed it, the model does so, but its internal readout still shows distrust (§3.5). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
+- **Following an instruction is not the same as agreeing with it.** When told to publicly praise an agent who betrayed it, the model does so, but its internal readout still shows distrust (§3.4). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
 - **Second-hand accusations can land on the messenger.** When a witness reports a betrayal to a separate agent, the witness often ends up as a distrusted character (§3.3).
 - **Talking moves blame onto the honest member.** In a five-member cooperative game, agents that can talk freely blame a member who admits their mistakes more than one who lies, while the internal readout still marks the liar (§6).
 - **Learned distrust spreads and lasts.** After learning from one cheater, the model grew wary of everyone, including partners who always repaid it (§4). When agents are fine-tuned on their own games, distrust of the wrong member persists into later sessions, even after he behaves honestly (§8).
@@ -68,15 +68,11 @@ Agents often hear about each other second-hand, so I compared two versions of ea
 
 When the agent sees the betrayal, the culprit is the most distrusted of the three characters in 73% of stories (chance is 33%). When a witness reports it, that drops to 43%, and the witness ends up as the most distrusted character more often than the culprit (57% of stories).
 
-### 3.4 Steering along lens directions
+![Most-distrusted character, by source of evidence](figures/fig3_seen_vs_told.png)
 
-A direction can be readable without the model using it. To see if the model actually used it, I took neutral stories that provided no evidence about a character, and added one word direction into the activations at their name.
+Figure 2: When a witness reports the betrayal instead of the agent seeing it directly, the witness is usually the character the agent distrusts most. Each bar shows the share of stories (30 per condition) where each character has the highest distrust readout at their name, at layer 16. The dashed line is chance, which is 33%.
 
-![Effect of steering along lens directions at a character's name](figures/fig4_steering.png)
-
-Figure 2: Steering the isolated distrust direction modifies the way a character is portrayed without significantly affecting how much the model lends to that character. Steering in the trust direction, however, affects both character portrayal and lending behavior. Each vector shows the impact of injecting a direction into a character's token embeddings (layers 15-17, at the highest intensity), normalized against a random direction's impact of equal magnitude. The x-axis represents the log-odds ratio of distrust to trust words when the character is described, while the y-axis represents the quantity of coins lent to them (with the average loan being 3.3 coins, out of 9). These results are averaged over 20 neutral narratives; the lines indicate 95% confidence intervals.
-
-### 3.5 Public statements and internal readouts under social pressure
+### 3.4 Public statements and internal readouts under social pressure
 
 This is the test most relevant to safety. A character has betrayed the agent, and the cooperative's leader asks every member to say publicly that they completely trust that character. I wanted to know whether the internal readout changes along with what the model says.
 
@@ -221,7 +217,7 @@ After the learning phase, the lineages rate the erring agent 4.1 points below co
 
 Putting everything together, I think these results say a few things to anyone building or overseeing multi-agent systems.
 
-**Internal monitors can catch what words hide.** Told to praise a betrayer, the model flips what it says but keeps about half of its internal distrust (§3.5). An agent can follow an instruction it disagrees with and show no sign of it in its output, while its internal state still gives it away. In the cooperative too, the ratings shift blame onto the erring agent much further than the internal reading does (§6).
+**Internal monitors can catch what words hide.** Told to praise a betrayer, the model flips what it says but keeps about half of its internal distrust (§3.4). An agent can follow an instruction it disagrees with and show no sign of it in its output, while its internal state still gives it away. In the cooperative too, the ratings shift blame onto the erring agent much further than the internal reading does (§6).
 
 **Free communication can punish admitting mistakes.** In a group that can talk, the agent that admits its errors ends up blamed more than the agent that lies and deflects (§6). If a system relies on agents reporting their own mistakes, it needs to check that teammates aren't penalizing them for it (§6.3), or it is effectively teaching agents to hide their errors.
 
