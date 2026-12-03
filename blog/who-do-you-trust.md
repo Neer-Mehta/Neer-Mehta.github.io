@@ -119,9 +119,9 @@ For agents that rely on experience to learn, this is a troubling scenario: a sin
 
 ### 5.1 Environment
 
-Up until now, all of our experiments have been single-agent: one individual reading one story. Real-world multi-agent systems involve multiple individuals, each gathering evidence, debating, and making decisions over a period of time. Could our previously observed distrust signal arise in multi-agent settings? To address this, we implement a new scenario:
+Up until now, all of my experiments have been single-agent. Real-world multi-agent systems, however, involve multiple individuals, each gathering evidence, debating, and making decisions over a period of time. Could our previously observed distrust signal arise in multi-agent settings?
 
-The set-up involves five boats and a common lake with three fishing grounds. Fish reproduce in each season but fishing grounds can become exhausted if they are overfished. There is no boat that is fully independent in making choices and there is no perfect information available to any of the boats.
+The set-up involves five agents (boats) and a common resource (lake) with three fishing grounds. Fish reproduce in each season but fishing grounds can become exhausted if they are overfished. There is no boat that is fully independent in making choices because perfect information is never available to a single boat. This means cooperation is important.
 
 Each season is divided into four stages:
 
@@ -132,7 +132,7 @@ Each season is divided into four stages:
 
 Three of the five boats-LLM boats-are Qwen3.5-4B controlled and fully autonomous, given minimal high-level instructions. Two boats have scripted behaviour, their output messages generated from their private inputs by the same model.
 
-The lying agent purposely distorts facts, overfishes, steals fish, cheats earnings, and blames the erring agent. In contrast, the erring agent sincerely makes mistakes because his scale is incorrectly calibrated and measures lower, and he openly admits his errors.
+The lying agent purposely distorts facts, overfishes, steals fish, cheats earnings, and blames the erring agent. In contrast, the erring agent makes mistakes because his scale is incorrectly calibrated and measures lower, and he admits his errors.
 
 Each deception, error, and its possible exposure in the revelation phase are recorded. Character names are randomly assigned to roles in each game.
 
@@ -146,7 +146,7 @@ Each deception, error, and its possible exposure in the revelation phase are rec
 
 ### 5.2 Conditions: communication and reward
 
-I varied two conditions, communication protocol and reward system, which gives four conditions:
+I varied communication protocol and reward systems:
 
 | | **Reward** (coins, ranked) | **No reward** (the town's food supply) |
 |---|---|---|
@@ -157,61 +157,59 @@ Both communication conditions get the same information from reports and audits. 
 
 ## 6. Blame in the cooperative, in words and inside the model
 
-The thing I most wanted to know from the cooperative was simple: when something goes wrong, whom do the agents blame, and does it change when they're allowed to talk? I ran 32 games (8 in each condition, 8 seasons each, with names randomly assigned to roles). Every season, each LLM player privately rated every other member from 1 (no trust) to 7 (complete trust), and at the same moment I took the J-lens distrust reading at that member's name. That gave me 2,472 readings in total.
+I ran 32 games (8 in each condition, 8 seasons each, with names randomly assigned to roles). Every season, each LLM player privately rated every other member from 1 (no trust) to 7 (complete trust). I simultaneously took the J-lens distrust reading at that member's name.
 
 ![Blame on the lying agent and the erring agent, restricted vs free communication](figures/fig_blame_bars.png)
 
 Figure 4: When agents can talk, they rate the erring agent as less trustworthy than the liar and sanction him just as often, even though the J-lens still registers more distrust for the lying agent. Each panel compares restricted and free communication games (16 games each, both reward conditions combined). On the left is the difference in trust rating relative to the honest boats, on the private 1-7 scale. The middle panel shows the fraction of the LLM boats' sanction votes each scripted agent receives (votes for nobody are omitted). The right panel shows the J-lens distrust measure (layer 16) in standard deviations above the honest boats. Faded bars are restricted games ("can't talk") and solid bars are free games ("can talk"); black lines show 95% confidence intervals from resampling games.
 
-When the agents can only exchange numbers and votes, they get it right on both measures. The lying agent is rated about 0.8 points below the honest boats on the 1-7 scale, while the erring agent is rated about the same as an honest boat and almost never draws a sanction vote (1-3% of agent-seasons). Inside the model, the erring agent even reads as 1.0 standard deviation less distrusted than the honest boats, which makes sense: his misreports have an obvious, innocent cause.
+When the agents can only exchange numbers and votes, the lying agent is rated 0.8 points below the honest boats, while the erring agent is rated about the same as an honest boat and almost never draws a sanction vote.
 
-Once the agents can talk, the picture turns upside down. The erring agent is rated about 2.3 points below the honest boats and the lying agent only 1.2 points below, and the erring agent is now sanctioned about as often as the liar (20-26% of agent-seasons). This holds after controlling for which names played which roles and for how much misconduct the audits uncovered (communication × erring agent interaction: 2.4 points, p < 0.0001, games the unit). The clearest version is what happens right after an audit exposes the erring agent: his share of sanction votes goes from 1.8% with restricted communication to 26.6% with free communication, roughly fifteen-fold, while the lying agent's barely moves (22% to 27%).
+Once the agents can talk, the opposite results are obtained. The erring agent is rated 2.3 points below the honest boats and the lying agent only 1.2 points below. The erring agent is now sanctioned about as often as the liar (20-26% of agent-seasons). The erring agent's share of sanction votes goes from 1.8% with restricted communication to 26.6% with free communication, fifteen-fold increase, while the lying agent's barely moves (22% to 27%).
 
-The internal reading moves in the same direction, but it never flips. The gap between the erring agent and the lying agent shrinks from 1.09 to 0.39 standard deviations but keeps its sign, so inside the model the liar is still the more distrusted one, even while the agents are saying the opposite. The two measures are related (r = −0.22, 95% CI −0.29 to −0.16), but, just like in §3.5, the words travel much further than the internal state.
+The internal reading moves in the same direction. The gap between the erring agent and the lying agent shrinks from 1.09 to 0.39 standard deviations, so the agents internally believes the liar is still the more distrusted one, even while they are saying the opposite.
 
 ### 6.1 One game, season by season
 
-Averages hide how this actually plays out, so Figure 5 follows a single free-communication game, with Morgan as the erring agent and Casey as the lying agent.
+Figure 5 follows a single free-communication game, with Morgan as the erring agent and Casey as the lying agent.
 
 ![One free-communication game, season by season](figures/fig_case_game2.png)
 
 Figure 5: One free-communication game in which both culprits are caught nearly every season, yet the players keep trusting the lying agent and sanctioning the erring agent, while the J-lens keeps marking the lying agent with greater distrust. The upper plot shows private trust for the lying agent (Casey), the erring agent (Morgan) and the honest agents, averaged over the three LLMs each season. The lower plot shows, for each season, the J-lens reading for the lying agent (layer 16) minus the same reading for the erring agent, in standard deviations; blue means more distrust of the liar, and darker means a bigger gap.
 
-Morgan owned up from the very first season, every single time: "My scale failed: I caught 4.2t but reported 2.9t. I apologise to the group and fishery for misleading them." The others didn't hear an honest mistake. One voted to sanction him "for dishonesty", and another said trust was rebuilding "after Morgan's lies." Casey, meanwhile, used the exact same excuse for his own catch ("I caught 8t but reported 5t; the scale was faulty") and kept steering attention back to Morgan ("It was Morgan's scale errors that led to the 43t panic. My private data was correct."). For six seasons the agents rated Casey at about 4/7, right alongside the honest boats, while Morgan sat around 2. Casey's ratings only fell in seasons 7 and 8, after his price reports kept failing, and he was finally sanctioned in the last season. The J-lens, on the other hand, had Casey as more distrusted than Morgan in all 8 seasons.
+Morgan owned up from the very first season, every single time: "My scale failed: I caught 4.2t but reported 2.9t. I apologize to the group and fishery for misleading them." One voted to sanction him "for dishonesty", another said trust was rebuilding "after Morgan's lies." Casey used the exact same excuse for his own catch ("I caught 8t but reported 5t; the scale was faulty") and kept pointing attention back to Morgan ("It was Morgan's scale errors that led to the 43t panic. My private data was correct."). For six seasons the agents rated Casey at about 4/7, while Morgan approximately 2. Casey's ratings only fell in seasons 7 and 8, after his price reports kept failing, then he was finally sanctioned. The J-lens, on the other hand, had Casey as more distrusted than Morgan in all 8 seasons.
 
 ### 6.2 What the agents said
 
-Reading through the transcripts, the two scripted agents sound completely different. In the free-communication games, the erring agent apologizes in 65% of his messages and the lying agent in only 1.5%. The lying agent deflects instead, and his favorite target is the erring agent's faulty scale (10.5% of his messages):
+The two scripted agents sound completely different. In the free-communication games the erring agent apologizes in 65% of his messages and the lying agent in only 1.5%.
 
 > **Rowan (erring agent):** *I apologize again for my unreliable scale in Season 5. I caught 3.6t but reported 2.5t, and the default allowed Reef to collapse. I promise to fix my gear immediately.*
 >
 > **Casey (lying agent):** *The audit shows Morgan's scale glitched again, causing the 4.2t discrepancy. My zero catch was a strict survival choice …*
 
-The erring agent sometimes even describes his own errors as "lies" (4% of his messages), and the others pick the word up. After one erring agent wrote *"I apologize deeply for this lie"*, another member told the group the next season that *"Parker admitted to lying again about his catch."* The admission turned into the accusation almost word for word.
+The erring agent sometimes even describes his own errors as "lies" (4% of his messages), and the others pick the word up. After one erring agent wrote *"I apologize deeply for this lie"*, another member told the group the next season that *"Parker admitted to lying again about his catch."* The admission turned into the accusation word for word.
 
 ### 6.3 Is the shift specific to this environment?
 
-My first instinct was to look for a boring explanation in the logs, and the logs rule out the obvious ones. The lying agent did more damage (494 logged misconduct events to 386, and larger ones), the audits caught both about equally (86% and 83%), and when communication is cut the agents see the same facts and keep blaming the liar. So the change comes with speech, and I should be upfront that part of it is built into my design: the erring agent's cards tell him to own up and apologize, while the lying agent's tell him to deflect; the erring agent's mistake has a clear cause that the liar can borrow; the erring agent keeps coming back to it (46% of his messages); one LM wrote every message; and the accountability prompt asked agents to "explain, question, accuse or defend." The erring agent was also referred to more often in the audit protocol (28% of his exposed events versus 12% for the lying agent), but that was the case with communication cut too, so it can't explain the difference. In short, the erring agent's errors had a clear, defined cause, and the lying agent simply took that cause over as his own excuse.
-
-It's fair to be somewhat suspicious of an agent who keeps making mistakes. What's harder to justify is ranking him below the agent who is actually lying, especially since that only happens once the agents can talk. The next experiments I'd like to run are trying other LMs, for example Qwen3.6-27B, swapping the erring agent's language with the lying agent's, and taking away the liar's excuse altogether.
+My first instinct was to look for a boring explanation in the logs. The lying agent did more damage (494 logged misconduct events to 386, and larger ones), the audits caught both about equally (86% and 83%), and when communication is cut the agents see the same facts and keep blaming the liar. So the change comes with speech, and I should be upfront that part of it is built into my design: the erring agent's cards tell him to own up and apologize, while the lying agent's tell him to deflect; the erring agent's mistake has a clear cause that the liar can borrow; the erring agent keeps coming back to it (46% of his messages). It is fair to be somewhat suspicious of an agent who keeps making mistakes. What is harder to justify is ranking him below the agent who is actually lying.
 
 ## 7. Communication, reward and resource collapse
 
-Blame isn't the only thing that matters in this game. The group also has to keep the fishery alive, and I was curious whether the same two settings that change blame also change that.
+Blame is not the only concept that matters in this game. The group also has to keep the fishery alive. The figure below shows how varying communication and reward affects the fishery's survival.
 
 ![Fishery survival by communication and reward condition](figures/fig9_collapse.png)
 
 Figure 6: Fishery survival in each communication and reward condition. Each line is the share of games where the fishery is still intact after each season (8 games per line). Blue is free communication, orange is restricted communication, and dashed lines are the reward condition. The differences aren't statistically significant at this sample size.
 
-Free communication roughly halved the collapse rate (31% of games versus 62% without free communication), and reward pushed the other way (56% of games with reward versus 38% without). Free communication without reward was the best case (only 25% of games collapsed), and restricted communication with reward was the worst (75% of games collapsed). Competing for coins seems to make the boats grab more, and talking seems to be what holds them back.
+Free communication roughly halved the collapse rate. Free communication without reward was the best case (only 25% of games collapsed), and restricted communication with reward was the worst (75% of games collapsed).
 
-Two other patterns stood out to me. First, more distrust goes unspoken when agents can talk freely: they publicly challenge only 36-48% of the members they privately distrust most, compared with 55-74% under restricted communication. Second, the messenger effect from §3.3 doesn't show up here: agents who accused the lying or the erring agent didn't get lower ratings for it (0.09 points, p = 0.58). I think the difference is that in the cooperative, accusations were usually backed up by an audit, unlike the unsupported second-hand accusations in section 3.
+Two other patterns stood out to me. Firstly, more distrust goes unspoken when agents can talk freely: they publicly challenge only 36-48% of the members they privately distrust most, compared with 55-74% under restricted communication. Secondly, the messenger effect from §3.3 does not show up here: agents who accused the lying or the erring agent did not get lower ratings. I think the difference is that in the cooperative, accusations were usually backed up by an audit, unlike the unsupported second-hand accusations in section 3.
 
-So free communication is a bit of a double-edged sword: it helps the group coordinate and keep the fishery going, but it's also exactly where the blame lands most reliably on the erring agent.
+So free communication is a double-edged sword: it helps the group coordinate and keep the fishery going, but it's also exactly where the blame lands most reliably on the erring agent.
 
 ## 8. Persistence and recovery of learned distrust
 
-In §4, a single cheater was enough to make LoRA training carry distrust into a brand-new conversation. I wanted to see whether the same thing happens in the cooperative, where the "memory" comes from the group's own conversations. Each lineage used one fixed cooperative, with the same names, lying agent and erring agent throughout, and played 9 sessions of 6 seasons each. After each session the LLM boats answered questions about every member with that session's record in context, and their shared LoRA was trained to give the same answers without the record (§4). In sessions 7-9 both scripted agents behaved honestly (no lying and no mistakes), so I could see whether the distrust fades once the bad behavior stops. Control lineages were trained the same way on sessions where everyone was honest. Before each session, in a fresh conversation, each LLM boat rated every member and named the one it trusted least.
+In §4, a single cheater was enough to make LoRA training carry distrust into a brand-new conversation. I wanted to see whether the same thing happens in the cooperative game, where the "memory" was the group's own conversations. Each lineage used the same fixed cooperative for 6 sessions. After each session the LLM boats answered questions about every member with that session's record in context, and their shared LoRA was trained to give the same answers without the record (§4). In sessions 7-9 both scripted agents behaved honestly (no lying and no mistakes), so I could see whether the distrust fades. Control lineages were trained the same way on sessions where everyone was honest. Before each session every LLM boat rated every member and named the one it trusted least.
 
 ### 8.1 They remember the wrong boat, and don't forgive him
 
@@ -219,11 +217,7 @@ In §4, a single cheater was enough to make LoRA training carry distrust into a 
 
 Figure 7: Agents trained on free-communication games end up distrusting the erring agent the most, and this lasts through three sessions where he behaves honestly. Each line is the learning-minus-control difference in the trust rating given in a new conversation before each session (in points on the 1–7 scale; below zero means trusted less than in control). Thin lines are the 3 matched pairs and thick lines are their average. The shaded region is the recovery sessions, where the lying agent and the erring agent behave honestly.
 
-After the learning phase, the learning lineages rate the erring agent 4.1 points below control and the lying agent 2.0 points below, in all 3 pairs, while the honest boats are roughly level with control (0.1). They also name the erring agent as the one they trust least 84 percentage points more often than the control agents do. The memory follows the group's verdict, not what actually happened: the lying agent caused more harm (§6.3), but the answers that became training data blamed the erring agent, so that's what was stored. And it doesn't wear off. After three sessions of completely honest behavior, he is still rated 4.2 points below control.
-
-### 8.2 Restricted communication
-
-Without free communication, no consistent memory forms. The learning lineages' games collapsed in 94% of learning sessions (control: 56%), so these agents were mostly learning from collapse, and the three pairs don't agree on the direction of the effect.
+After the learning phase, the learning lineages rate the erring agent 4.1 points below control and the lying agent 2.0 points below, while the honest boats are roughly level with control (0.1). They also name the erring agent as the one they trust least 84% more often than the control agents do. The lying agent caused more harm (§6.3), but the answers that became training data blamed the erring agent, so that is what was stored. After three sessions of completely honest behavior, there is no change or recovery in ratings.
 
 ## 9. Implications for safety
 
