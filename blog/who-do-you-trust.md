@@ -4,24 +4,24 @@
 
 As AI agents are deployed to longer-horizon, more complex tasks, they depend increasingly upon the outputs and analyses of other agents. Each of these judgements relies upon the degree to which one agent trusts another.
 
-In this post, I research how an agent's distrust for a particular other agent may be decoded from its internal activations, sometimes while its outputs indicate the opposite. I then trace that signal into a multi-agent environment and analyze whom agents hold responsible when they have one another to converse with, and whether the knowledge acquired is cumulative. I run multi-agent LLM experiments to additionally research into whether the communication protocol and reward model have any influence on trust and distrust.
+In this post, I research how an agent's distrust for a particular other agent may be decoded from its internal activations, sometimes while its outputs indicate the opposite. I then trace that signal into a multi-agent environment and analyze whom agents hold responsible when they have one another to converse with, and whether the knowledge acquired is cumulative. I run multi-agent LLM experiments to additionally research whether the communication protocol and reward model have any influence on trust and distrust.
 
 ### 1.1 Motivation: calibrated distrust
 
-LLMs should **not** have zero distrust. When an agent starts to act against the interests of the system, their co-members are usually the first ones who will notice. Excessive distrust is a failure too: a member of the group who distrusts everyone will not cooperate with others and will quickly use up shared resources. Groups require calibrated distrust – directed towards the correct member, in the right amount, and forgiving of subsequent changes.
+LLMs should **not** have zero distrust. When an agent starts to act against the interests of the system, its co-members are usually the first ones who will notice. Excessive distrust is a failure too: a member of the group who distrusts everyone will not cooperate with others and will quickly use up shared resources. Groups require calibrated distrust – directed towards the correct member, in the right amount, and forgiving of subsequent changes.
 
-Output and actions are a late and incomplete signal of distrust. Alone, it cannot show whether an agent has calibrated distrust. I use the Global Workspace Theory as a guideline for this project.
+Output and actions are a late and incomplete signal of distrust. Alone, they cannot show whether an agent has calibrated distrust. I use the Global Workspace Theory as a guideline for this project.
 
 ### 1.2 Global workspace and ignition
 
-**Global Workspace Theory** is a cognitive model of how information becomes accessible in the brain. Initially, specialized processes run locally and in parallel, competing for space in a shared global workspace. When activity crosses a threshold or intensity, it **ignites** and is broadcast throughout the workspace. Now it is reported and acted on.
+**Global Workspace Theory** is a cognitive model of how information becomes accessible in the brain. Initially, specialized processes run locally and in parallel, competing for space in a shared global workspace. When activity crosses a threshold of intensity, it **ignites** and is broadcast throughout the workspace. Now it is reported and acted on.
 
 For a language model, the analogous questions are whether some layers hold content the model can report and act on, and whether trust or distrust appears there before it changes behavior or actions.
 
 ### 1.3 Results and Takeaways
 
 - **Distrust is readable inside the model, and it is specific.** It is identifiable in the middle layers of the model. It also lands on the character who did the betraying, reacting to deceit rather than to bad luck or honest mistakes (§3.1–3.2).
-- **Following an instruction is not the same as agreeing with it.** When told to publicly praise a agent who betrayed it, the model does so, but its internal readout still shows distrust (§3.5). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
+- **Following an instruction is not the same as agreeing with it.** When told to publicly praise an agent who betrayed it, the model does so, but its internal readout still shows distrust (§3.5). An agent can carry out an instruction that goes against its own judgment and show no sign of it in what it says, so its output alone can't tell you what it holds.
 - **Second-hand accusations can land on the messenger.** When a witness reports a betrayal to a separate agent, the witness often ends up as a distrusted character (§3.3).
 - **Talking moves blame onto the honest member.** In a five-member cooperative game, agents that can talk freely blame a member who admits their mistakes more than one who lies, while the internal readout still marks the liar (§6).
 - **Learned distrust spreads and lasts.** After learning from one cheater, the model grew wary of everyone, including partners who always repaid it (§4). When agents are fine-tuned on their own games, distrust of the wrong member persists into later sessions, even after he behaves honestly (§8).
