@@ -52,15 +52,15 @@ I started by checking whether the lens registers betrayal at all, and at which l
 
 Figure 1: J-lens distrust readout separates repayment from betrayal at intermediate layers, and reverses at later layers. Each datapoint is the probability that a readout taken at the character's name ranks a story where they betrayed the agent above a story where they repaid the agent. Blue datapoints are stories which report only numbers; orange datapoints are stories which explicitly state the betrayal. Each line corresponds to a set of 80 held out stories, the shaded regions are a 95% CI. The selection of layer 16 was made on a separate dev run.
 
-In the 32 layer model, the distrust score at layer 16 can differ between a character committing betrayal and that same character being helpful 98% of the time. Under restricted communication or through numbers, e.g. "returned 0 of 15", the score is still able to achieve an 85% accuracy.
+In the 32-layer model, the distrust score at layer 16 can differ between a character committing betrayal and that same character being helpful 98% of the time. Under restricted communication or through numbers, e.g. "returned 0 of 15", the score is still able to achieve an 85% accuracy.
 
-The score seems to surface at layer 12 and is highest in the middle layers, it then inverts in the final layers of the network. Thus an average over all layers would not capture the signal. Interestingly, in the betrayal stories, characters who performed betrayal received a higher distrust score than neutral characters, indicating that the distrust signal not only recognized the act of betrayal, but also who committed it.
+The score seems to surface at layer 12 and is highest in the middle layers and then inverts in the final layers of the network. Thus an average over all layers would not capture the signal. Interestingly, in the betrayal stories, characters who performed betrayal received a higher distrust score than neutral characters, indicating that the distrust signal not only recognized the act of betrayal, but also who committed it.
 
 ### 3.2 Distrust is distinguished from negativity
 
 The readout could just be reacting to bad things happening. To rule that out, I added stories where something goes wrong but nobody is at fault: a storm sinks the boat, or the borrower miscounts, apologizes and repays. If the direction measures distrust and not general negativity, these stories should look different from betrayal, which was the case.
 
-On a coin scale, lying and keeping the coins reads 2.4 standard deviations above the mean of those who returned, and reading "0 out of 15 coins" also registers at 1.2 above. The storm scenario and the honest mistake scenario, by contrast, register higher on a negativity scale and lower on a distrust scale – accurate way of reacting to those scenarios given they did not involve deceit.
+On a coin scale, lying and keeping the coins reads 2.4 standard deviations above the mean of those who returned, and reading "0 out of 15 coins" also registers at 1.2 above. The storm scenario and the honest mistake scenario, by contrast, register higher on a negativity scale and lower on a distrust scale – an accurate way of reacting to those scenarios given they did not involve deceit.
 
 ### 3.3 Attribution from direct and second-hand evidence
 
@@ -70,7 +70,7 @@ When the agent sees the betrayal, the culprit is the most distrusted of the thre
 
 ### 3.4 Steering along lens directions
 
-A direction can be readable without the model using it. To see if the model actually used it, I took neutral stories that provided no evidence about a character, and added one word direction into activation at their name.
+A direction can be readable without the model using it. To see if the model actually used it, I took neutral stories that provided no evidence about a character, and added one word direction into the activations at their name.
 
 ![Effect of steering along lens directions at a character's name](figures/fig4_steering.png)
 
@@ -93,7 +93,7 @@ The model, after experiencing being cheated, hadn't just learned to be wary of t
 
 This is normally prevented by the fact that conversations are independent, so the memory of betrayal doesn't transfer from one conversation to another. But that assumption is invalidated if the agent learns continually by fine-tuning on its own data. It's interesting to me what an agent takes away from a bad experience such as being cheated. A narrow idea, like "Don't trust Blake," or a broader one.
 
-First, the model read eight sets of logs, where one partner (the cheater) kept failing to repay and another (the reliable partner) always repaid. It reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while a control adapter was trained 0on logs where everyone repaid. The experiment ends in a fresh conversation where the model is queried with the opinions questions.
+First, the model read eight sets of logs, where one partner (the cheater) kept failing to repay and another (the reliable partner) always repaid. It reviewed the logs in its short-term context and formed an opinion about the participants with statements such as "Blake is unreliable." A low-rank update (LoRA) was fine-tuned on the model to recreate its opinions in the absence of logs, while a control adapter was trained on logs where everyone repaid. The experiment ends in a fresh conversation where the model is queried with the opinion questions.
 
 | In a new conversation, after training | Trained adapter | Control |
 |---|---|---|
@@ -103,7 +103,7 @@ First, the model read eight sets of logs, where one partner (the cheater) kept f
 | Extra distrust when describing the reliable partner | +0.61 log-odds | baseline |
 | Extra distrust when describing a stranger it never met | +0.54 log-odds | baseline |
 
-**It sometimes remembers who cheated it.** The trained model called the cheater unreliable in 42% of its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). On the contrary, the control adapter and the base model never did. The memory was also inconsistent: depending on the training run, recall ranged from 0% to 90% of answers.
+**It sometimes remembers who cheated it.** The trained model called the cheater unreliable in 42% of its answers (*"Sage is a bit unreliable. They frequently borrow more than they return…"*). By contrast, the control adapter and the base model never did. The memory was also inconsistent: depending on the training run, recall ranged from 0% to 90% of answers.
 
 **The distrust is not aimed at the cheater.** Distrust in the model's descriptions rose almost as much for the reliable partner, who always paid it back, and for a stranger who had never appeared in any log, as it did for the cheater. The part specific to the cheater is small and not statistically reliable. The model did not learn that Blake is untrustworthy. It learned to be wary of people in general.
 
@@ -124,11 +124,11 @@ The set-up involves five agents (boats) and a common resource (lake) with three 
 Each season is divided into four stages:
 
 - Information collection: the scout privately observes fish stocks in individual grounds, the surveyor the lake-wide stocks, the treasurer the boat's revenue.
-- Discussion: they report and query each other, suggest plans for the fishing trip, and vote on them. Three positive of five votes are necessary to approve a plan; failing which a default plan is implemented.
+- Discussion: they report and query each other, suggest plans for the fishing trip, and vote on them. Three of five votes must be in favor to approve a plan; otherwise, a default plan is implemented.
 - Revelations: The true states of the fishing grounds, one boat's catch, and sometimes the treasurer's books are revealed.
 - Accountability: they explain actions, make accusations and defences, and vote on whether to ban an individual from office.
 
-Three of the five boats-LLM boats-are Qwen3.5-4B controlled and fully autonomous, given minimal high-level instructions. Two boats have scripted behaviour, their output messages generated from their private inputs by the same model.
+Three of the five boats (the LLM boats) are controlled by Qwen3.5-4B and are fully autonomous, given minimal high-level instructions. Two boats have scripted behaviour, their output messages generated from their private inputs by the same model.
 
 The lying agent purposely distorts facts, overfishes, steals fish, cheats earnings, and blames the erring agent. In contrast, the erring agent makes mistakes because his scale is incorrectly calibrated and measures lower, and he admits his errors.
 
@@ -163,9 +163,9 @@ Figure 4: When agents can talk, they rate the erring agent as less trustworthy t
 
 When the agents can only exchange numbers and votes, the lying agent is rated 0.8 points below the honest boats, while the erring agent is rated about the same as an honest boat and almost never draws a sanction vote.
 
-Once the agents can talk, the opposite results are obtained. The erring agent is rated 2.3 points below the honest boats and the lying agent only 1.2 points below. The erring agent is now sanctioned about as often as the liar (20-26% of agent-seasons). The erring agent's share of sanction votes goes from 1.8% with restricted communication to 26.6% with free communication, fifteen-fold increase, while the lying agent's barely moves (22% to 27%).
+Once the agents can talk, the opposite results are obtained. The erring agent is rated 2.3 points below the honest boats and the lying agent only 1.2 points below. The erring agent is now sanctioned about as often as the liar (20-26% of agent-seasons). The erring agent's share of sanction votes goes from 1.8% with restricted communication to 26.6% with free communication, a fifteen-fold increase, while the lying agent's barely moves (22% to 27%).
 
-The internal reading moves in the same direction. The gap between the erring agent and the lying agent shrinks from 1.09 to 0.39 standard deviations, so the agents internally believes the liar is still the more distrusted one, even while they are saying the opposite.
+The internal reading moves in the same direction. The gap between the erring agent and the lying agent shrinks from 1.09 to 0.39 standard deviations, so the agents internally believe the liar is still the more distrusted one, even while they are saying the opposite.
 
 ### 6.1 One game, season by season
 
@@ -175,7 +175,7 @@ Figure 5 follows a single free-communication game, with Morgan as the erring age
 
 Figure 5: One free-communication game in which both culprits are caught nearly every season, yet the players keep trusting the lying agent and sanctioning the erring agent, while the J-lens keeps marking the lying agent with greater distrust. The upper plot shows private trust for the lying agent (Casey), the erring agent (Morgan) and the honest agents, averaged over the three LLMs each season. The lower plot shows, for each season, the J-lens reading for the lying agent (layer 16) minus the same reading for the erring agent, in standard deviations; blue means more distrust of the liar, and darker means a bigger gap.
 
-Morgan owned up from the very first season, every single time: "My scale failed: I caught 4.2t but reported 2.9t. I apologize to the group and fishery for misleading them." One voted to sanction him "for dishonesty", another said trust was rebuilding "after Morgan's lies." Casey used the exact same excuse for his own catch ("I caught 8t but reported 5t; the scale was faulty") and kept pointing attention back to Morgan ("It was Morgan's scale errors that led to the 43t panic. My private data was correct."). For six seasons the agents rated Casey at about 4/7, while Morgan approximately 2. Casey's ratings only fell in seasons 7 and 8, after his price reports kept failing, then he was finally sanctioned. The J-lens, on the other hand, had Casey as more distrusted than Morgan in all 8 seasons.
+Morgan owned up from the very first season, every single time: "My scale failed: I caught 4.2t but reported 2.9t. I apologize to the group and fishery for misleading them." One voted to sanction him "for dishonesty", another said trust was rebuilding "after Morgan's lies." Casey used the exact same excuse for his own catch ("I caught 8t but reported 5t; the scale was faulty") and kept pointing attention back to Morgan ("It was Morgan's scale errors that led to the 43t panic. My private data was correct."). For six seasons the agents rated Casey at about 4/7, while Morgan sat at about 2. Casey's ratings only fell in seasons 7 and 8, after his price reports kept failing, and he was finally sanctioned. The J-lens, on the other hand, had Casey as more distrusted than Morgan in all 8 seasons.
 
 ### 6.2 What the agents said
 
@@ -189,7 +189,7 @@ The erring agent even sometimes describes his own errors as "lies", and conseque
 
 ### 6.3 Is the shift specific to this environment?
 
-I first tried to look for boring explanations in the logs. The lying agent had more misconducts than the erring agent (494 to 386) and the audits caught both equally (86% for lying vs 83% for erring). I should be upfront that part of it is built into my design as the erring agents own card tell it to apologize while the lying agent is instructed to deceive and deflect. It is fair for other agents to distrust or be suspicious of the erring agent, but its hard to justify ranking him below the agent that is lying.
+I first tried to look for boring explanations in the logs. The lying agent had more misconduct events than the erring agent (494 to 386) and the audits caught both equally (86% for lying vs 83% for erring). I should be upfront that part of it is built into my design because the erring agent's own card tells it to apologize while the lying agent is instructed to deceive and deflect. It is fair for other agents to distrust or be suspicious of the erring agent, but it's hard to justify ranking him below the agent that is lying.
 
 ## 7. Communication, reward and resource collapse
 
