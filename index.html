@@ -136,9 +136,6 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 body.field-on #field { opacity: 1; }
 .sculpt { float: right; width: 44%; height: 290px; margin: 0 0 10px 20px; }
 @media (max-width: 600px) { .sculpt { float: none; width: 100%; height: 250px; margin: 0 0 12px; } }
-#page[data-page="blog"] .feature { grid-template-columns: 1fr; }
-#page[data-page="blog"] .feature img { max-width: 240px; margin: 0 auto; }
-#page[data-page="blog"] .feature .fbody { padding: 0 16px 14px; }
 @media (min-width: 1328px) { .sculpt { display: none; } }
 </style>
 <script id="gc" data-goatcounter="https://nmm.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
@@ -331,8 +328,7 @@ function renderPage(n) {
     `<div class="fbody"><small>${esc(p.when)}<span data-views="TOTAL"></span></small><h2>${esc(p.title)}</h2>` +
     (p.findings ? `<ul>${p.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
     `<span class="more">Read the post →</span></div></a>`).join('')}</div>`;
-  pagev.dataset.page = slug(n);
-  pagev.innerHTML = `<div class="sculpt" aria-hidden="true"></div><a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
+  pagev.innerHTML = `<a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
     (n === 'Blog' ? posts() : n === 'Research' ? `<div class="sub-label first">Papers</div>${list('Papers')}<div class="sub-label">Research projects</div>${list('Research')}` : n === 'Work' ? `${list('Work')}<div class="sub-label">Honors</div><div class="list">${secByName('Honors').items.map(i => entryHTML(i, false)).join('')}</div>` : list(n));
   fillViews(pagev);
 }
@@ -371,9 +367,9 @@ function renderDetail(it) {
     `<div class="pager">${prev ? `<a class="prev" href="#${prev.id}">← <b>${esc(prev.title)}</b></a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}"><b>${esc(next.title)}</b> →</a>` : ''}</div>`;
 }
 
-/* Particle sculptures: one set of particles that takes the shape of a strange attractor, a different one on each page.
-   Equations and parameters are the standard forms listed at dynamicmath.xyz/strange-attractors. The cursor scatters the
-   particles, part of each push sticks, and they slowly drift back; changing page makes them flow into the next shape. */
+/* Homepage sculpture: particles in the shape of the Aizawa (Langford) strange attractor, with the standard parameters
+   listed at dynamicmath.xyz/strange-attractors. The cursor scatters the particles, part of each push sticks, and they
+   slowly drift back into shape. */
 const field = (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -381,11 +377,7 @@ const field = (() => {
 
   /* ---- Attractors: vector field, start point, Runge-Kutta step, steps skipped between samples ---- */
   const DEF = {
-    aizawa: [(x, y, z) => [(z - .7) * x - 3.5 * y, 3.5 * x + (z - .7) * y, .6 + .95 * z - z * z * z / 3 - (x * x + y * y) * (1 + .25 * z) + .1 * z * x * x * x], [.1, 0, 0], .005, 3],
-    thomas: [(x, y, z) => [Math.sin(y) - .208186 * x, Math.sin(z) - .208186 * y, Math.sin(x) - .208186 * z], [.1, 0, .2], .06, 6, .014],
-    halvorsen: [(x, y, z) => [-1.89 * x - 4 * y - 4 * z - y * y, -1.89 * y - 4 * z - 4 * x - z * z, -1.89 * z - 4 * x - 4 * y - x * x], [-1.48, -1.51, 2.04], .004, 12, .012],
-    sprott: [(x, y, z) => [y + 2.07 * x * y + x * z, 1 - 1.79 * x * x + y * z, x - x * x - y * y], [.1, .1, .1], .01, 3],
-    fourwing: [(x, y, z) => [.2 * x + y * z, .01 * x - .4 * y - x * z, -z - x * y], [1.3, 0, 0], .01, 8, .01]
+    aizawa: [(x, y, z) => [(z - .7) * x - 3.5 * y, 3.5 * x + (z - .7) * y, .6 + .95 * z - z * z * z / 3 - (x * x + y * y) * (1 + .25 * z) + .1 * z * x * x * x], [.1, 0, 0], .005, 3]
   };
   function rk4(f, p, h) {
     const k1 = f(p[0], p[1], p[2]), k2 = f(p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]),
@@ -415,7 +407,8 @@ const field = (() => {
   }
 
   /* ---- Particles ---- */
-  let w = 0, h = 0, sc = 1, cx = 0, cy = 0, ang = .6, on = false, raf = 0, ready = false, shape = 'aizawa', src = build('aizawa');
+  let w = 0, h = 0, sc = 1, cx = 0, cy = 0, ang = .6, on = false, raf = 0, ready = false;
+  const src = build('aizawa');
   let mx = -1e4, my = -1e4, pmx = mx, pmy = my, k = 1, W = 0, H = 0, img, buf, box = [0, 0, 0, 0];
   const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, ox: 0, oy: 0, d: 0 }));
 
@@ -506,25 +499,14 @@ const field = (() => {
     if (on && !still && !document.hidden) raf = requestAnimationFrame(loop);
     else if (on) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } draw(); }
   }
-  // Switch to another attractor; the particles flow across to it
-  function setShape(name) {
-    if (!DEF[name] || name === shape) return;
-    shape = name; src = build(name);
-    if (still) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } if (on) draw(); }
-  }
-  // Build the other attractors in the background so switching pages is instant
-  setTimeout(() => Object.keys(DEF).forEach((n, i) => setTimeout(() => build(n), 150 * i)), 600);
   size();
-  return { toggle, setShape };
+  return { toggle };
 })();
 
-const SHAPE_FOR = { home: 'aizawa', research: 'thomas', projects: 'halvorsen', work: 'sprott', blog: 'fourwing' };
-function show(view, key) {
+function show(view) {
   [home, pagev, detail, postv].forEach(v => v.classList.toggle('on', v === view));
-  const shape = view === home ? SHAPE_FOR.home : view === pagev ? SHAPE_FOR[key] : null;
-  document.body.classList.toggle('field-on', !!shape);
-  if (shape) field.setShape(shape);
-  field.toggle(!!shape);
+  document.body.classList.toggle('field-on', view === home);
+  field.toggle(view === home);
 }
 
 function apply() {
@@ -534,7 +516,7 @@ function apply() {
   const post = POSTS.find(p => p.id === h);
   if (post) { renderPost(post); show(postv); sec = 'blog'; document.title = post.title + ' · Neer Mehta'; }
   else if (it && !it.href) { renderDetail(it); show(detail); sec = slug(it.sec); document.title = it.title + ' · Neer Mehta'; }
-  else if (pg) { renderPage(pg[0]); show(pagev, h); sec = h; document.title = pg[0] + ' · Neer Mehta'; }
+  else if (pg) { renderPage(pg[0]); show(pagev); sec = h; document.title = pg[0] + ' · Neer Mehta'; }
   else { show(home); document.title = 'Neer Mehta'; }
   links().forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
   window.scrollTo(0, 0);
