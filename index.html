@@ -375,7 +375,7 @@ const field = (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const tcv = document.getElementById('trail'), tctx = tcv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = 20000, PUSH = 120, TILT = .45, CT = Math.cos(TILT), ST = Math.sin(TILT);
+  const N = 20000, PUSH = 90, TILT = .45, CT = Math.cos(TILT), ST = Math.sin(TILT);
 
   /* ---- Attractors: vector field, start point, Runge-Kutta step, steps skipped between samples ---- */
   const DEF = {
@@ -446,20 +446,20 @@ const field = (() => {
     if (still || !on) draw();
   }
   function step() {
-    ang += .0022; target();
+    ang += .0009; target();
     const sx = mx - pmx, sy = my - pmy; pmx = mx; pmy = my;
     const spd = Math.min(40, Math.hypot(sx, sy));
     for (const p of P) {
-      p.vx += (p.tx - p.x) * .018; p.vy += (p.ty - p.y) * .018;
+      p.vx += (p.tx - p.x) * .012; p.vy += (p.ty - p.y) * .012;
       const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
       if (d2 < PUSH * PUSH) {
-        const d = Math.sqrt(d2) || 1, f = (1 - d / PUSH) * (.4 + spd * .14);
-        const fx = dx / d * f + sx * .04, fy = dy / d * f + sy * .04;
+        const d = Math.sqrt(d2) || 1, f = (1 - d / PUSH) * (.16 + spd * .05);
+        const fx = dx / d * f + sx * .015, fy = dy / d * f + sy * .015;
         p.vx += fx; p.vy += fy; p.ox += fx * 2.2; p.oy += fy * 2.2;
       }
-      p.ox *= .994; p.oy *= .994;
-      const om = Math.hypot(p.ox, p.oy); if (om > 90) { p.ox *= 90 / om; p.oy *= 90 / om; }
-      p.vx *= .9; p.vy *= .9; p.x += p.vx; p.y += p.vy;
+      p.ox *= .996; p.oy *= .996;
+      const om = Math.hypot(p.ox, p.oy); if (om > 50) { p.ox *= 50 / om; p.oy *= 50 / om; }
+      p.vx *= .84; p.vy *= .84; p.x += p.vx; p.y += p.vy;
     }
   }
   // Draw straight into a pixel buffer: overlapping points add up, so dense strands come out darker.
@@ -473,7 +473,7 @@ const field = (() => {
     for (const p of P) {
       const px = (p.x * k) | 0, py = (p.y * k) | 0;
       if (px < 0 || py < 0 || px >= W - 1 || py >= H - 1) continue;
-      const inc = 58 + 100 * Math.max(0, Math.min(1, (p.d + 1.2) / 2.4)) | 0;
+      const inc = 80 + 110 * Math.max(0, Math.min(1, (p.d + 1.2) / 2.4)) | 0;
       for (let j = 0; j < 4; j++) {
         const q = (py + (j >> 1)) * W + px + (j & 1), a = Math.min(255, (d8[q * 4 + 3] || 0) + (j ? inc >> 1 : inc));
         buf[q] = (a << 24) | INK;
@@ -484,15 +484,13 @@ const field = (() => {
     if (ux1 > ux0 && uy1 > uy0) ctx.putImageData(img, 0, 0, ux0, uy0, ux1 - ux0, uy1 - uy0);
     box = nx1 > nx0 ? [nx0, ny0, nx1, ny1] : [0, 0, 0, 0];
   }
-  /* ---- Tracers: a few points that really integrate the equations. They start almost on top of each other, follow the
-     same path for a while, then split apart (sensitive dependence on initial conditions). Nudge one with the cursor. ---- */
-  const M = 7, L = 170, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
-  const C0 = [42, 118, 221], C1 = [232, 100, 47];  // blue to orange
-  let tr = [], age = 0;
+  /* ---- Tracer: one point that really integrates the equations, so its path is a true chaotic trajectory. Nudge it with the cursor. ---- */
+  const M = 1, L = 220, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
+  const C0 = [38, 88, 168], C1 = C0;
+  let tr = [];
   function seed() {
     let q = [.1, 0, 0]; for (let i = 0; i < 3000; i++) q = rk4(FA, q, TH);
     tr = Array.from({ length: M }, (_, i) => ({ s: [q[0] + i * 6e-3, q[1], q[2]], h: [] }));
-    age = 0;
     for (let f = 0; f < L; f++) advance();
   }
   function proj(u) {
@@ -508,7 +506,7 @@ const field = (() => {
   }
   function stepTracers() {
     if (!FIT) return;
-    if (!tr.length || age++ > 2200) seed();
+    if (!tr.length || !isFinite(tr[0].s[0] + tr[0].s[1] + tr[0].s[2])) seed();
     advance();
     for (const t of tr) {
       const [hx, hy] = proj(t.h[t.h.length - 1]);
@@ -519,14 +517,14 @@ const field = (() => {
     tctx.clearRect(0, 0, w, h);
     tctx.lineCap = 'round'; tctx.lineJoin = 'round';
     tr.forEach((t, i) => {
-      const m = i / (M - 1), col = C0.map((v, k2) => Math.round(v + (C1[k2] - v) * m)).join(',');
+      const m = 0, col = C0.map((v, k2) => Math.round(v + (C1[k2] - v) * m)).join(',');
       const n = t.h.length, pts = t.h.map(proj);
       for (let g = 0; g < GR; g++) {
         const a = Math.floor(n * g / GR), b = Math.min(n - 1, Math.floor(n * (g + 1) / GR));
         if (b <= a) continue;
         tctx.beginPath(); tctx.moveTo(pts[a][0], pts[a][1]);
         for (let j = a + 1; j <= b; j++) tctx.lineTo(pts[j][0], pts[j][1]);
-        tctx.strokeStyle = `rgba(${col},${(.06 + .8 * (g + 1) / GR).toFixed(2)})`; tctx.lineWidth = .8 + 1.3 * (g + 1) / GR; tctx.stroke();
+        tctx.strokeStyle = `rgba(${col},${(.05 + .75 * (g + 1) / GR).toFixed(2)})`; tctx.lineWidth = .8 + 1.3 * (g + 1) / GR; tctx.stroke();
       }
       if (n) { tctx.fillStyle = `rgb(${col})`; tctx.beginPath(); tctx.arc(pts[n - 1][0], pts[n - 1][1], 2.6, 0, 6.2832); tctx.fill(); }
     });
@@ -534,14 +532,14 @@ const field = (() => {
   function loop() { step(); draw(); stepTracers(); drawTracers(); raf = requestAnimationFrame(loop); }
   // A click on empty space sends out a burst
   function burst(x, y) {
-    for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 260 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
+    for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 110 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
   }
   addEventListener('resize', size);
   addEventListener('scroll', () => { if (still && on) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } draw(); } }, { passive: true });
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
   document.addEventListener('pointerleave', () => { mx = my = pmx = pmy = -1e4; });
   addEventListener('pointerdown', e => { if (on && !still && !e.target.closest('a, button')) burst(e.clientX, e.clientY); });
-  document.addEventListener('visibilitychange', () => toggle(on));
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (on && !still && !document.hidden) raf = requestAnimationFrame(loop); });
   function toggle(v) {
     on = v; cancelAnimationFrame(raf);
     if (!on) tctx.clearRect(0, 0, w, h);
