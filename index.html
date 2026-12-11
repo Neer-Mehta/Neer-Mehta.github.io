@@ -131,10 +131,14 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
   .entry .thumb { width: 56px; height: 44px; }
   .bar nav { gap: 16px; }
 }
+/* Homepage particle field */
+#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+body.home-on #field { opacity: 1; }
 </style>
 <script id="gc" data-goatcounter="https://nmm.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
 
 <header class="bar">
   <div class="col">
@@ -359,7 +363,56 @@ function renderDetail(it) {
     `<div class="pager">${prev ? `<a class="prev" href="#${prev.id}">← <b>${esc(prev.title)}</b></a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}"><b>${esc(next.title)}</b> →</a>` : ''}</div>`;
 }
 
-function show(view) { [home, pagev, detail, postv].forEach(v => v.classList.toggle('on', v === view)); }
+/* Homepage particle field: drifting points that link up when close and part around the cursor */
+const field = (() => {
+  const cv = document.getElementById('field'), ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LINK = 120, PUSH = 130;
+  let w = 0, h = 0, pts = [], on = false, raf = 0, mx = -1e4, my = -1e4;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.min(110, Math.round(w * h / 14000));
+    while (pts.length < n) pts.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: 1 + Math.random() * 1.2 });
+    pts.length = n;
+    if (still || !on) draw();
+  }
+  function step() {
+    for (const p of pts) {
+      const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < PUSH * PUSH && d2 > 1) { const f = (1 - Math.sqrt(d2) / PUSH) * .6 / Math.sqrt(d2); p.vx += dx * f; p.vy += dy * f; }
+      p.vx *= .96; p.vy *= .96;
+      const sp = Math.hypot(p.vx, p.vy); if (sp < .12) { p.vx += (Math.random() - .5) * .04; p.vy += (Math.random() - .5) * .04; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+    }
+  }
+  const fade = x => Math.max(.3, Math.min(1, (Math.abs(x - w / 2) - 260) / 160 + .3));
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < LINK) { ctx.strokeStyle = `rgba(17,17,17,${(1 - d / LINK) * .14 * Math.min(fade(a.x), fade(b.x))})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    for (const p of pts) { ctx.fillStyle = `rgba(17,17,17,${.36 * fade(p.x)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+  }
+  function loop() { step(); draw(); raf = requestAnimationFrame(loop); }
+  addEventListener('resize', size);
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', () => { mx = my = -1e4; });
+  document.addEventListener('visibilitychange', () => toggle(on));
+  function toggle(v) {
+    on = v; cancelAnimationFrame(raf);
+    if (on && !still && !document.hidden) raf = requestAnimationFrame(loop);
+  }
+  size();
+  return { toggle };
+})();
+
+function show(view) { [home, pagev, detail, postv].forEach(v => v.classList.toggle('on', v === view)); document.body.classList.toggle('home-on', view === home); field.toggle(view === home); }
 
 function apply() {
   let h = (location.hash || '#home').slice(1); if (h === 'papers') h = 'research'; if (h === 'who-do-you-trust') h = 'trust-and-distrust';
