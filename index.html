@@ -133,10 +133,11 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 }
 /* Homepage particle field */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-body.home-on #field { opacity: 1; }
-#sculpt { float: right; width: 44%; height: 290px; margin: 0 0 10px 20px; }
-@media (max-width: 600px) { #sculpt { float: none; width: 100%; height: 250px; margin: 0 0 12px; } }
-@media (min-width: 1328px) { #sculpt { display: none; } }
+body.field-on #field { opacity: 1; }
+.sculpt { float: right; width: 44%; height: 290px; margin: 0 0 10px 20px; }
+@media (max-width: 600px) { .sculpt { float: none; width: 100%; height: 250px; margin: 0 0 12px; } }
+#page[data-page="blog"] .sculpt { float: none; width: 100%; height: 200px; margin: -8px 0 14px; }
+@media (min-width: 1328px) { .sculpt { display: none; } }
 </style>
 <script id="gc" data-goatcounter="https://nmm.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -153,7 +154,7 @@ body.home-on #field { opacity: 1; }
 <main>
   <div class="col">
     <section class="view landing" id="home" aria-label="Home">
-      <div id="sculpt" aria-hidden="true"></div>
+      <div class="sculpt" aria-hidden="true"></div>
       <p>Hi, I'm Neer!</p>
       <p>I study Applied Math and AI at Cornell. I am a 2026 <a href="https://goldwaterscholarship.gov/" target="_blank" rel="noopener">Goldwater Scholar</a> in Mathematical Sciences.</p>
       <p>I <a href="#research">research</a> AI alignment and safety with Prof. Lionel Levine. <a href="https://arxiv.org/abs/2605.16378" target="_blank" rel="noopener">Our paper</a> is about mixing times, metastable traps, and failures/biases in MLMs. Before that I worked on <a href="#meshes">adaptive mesh refinement</a> for PDE simulations at UW–Madison with Dr. Maurice Fabien, and published <a href="#raytracing">ray tracing of black holes and wormholes</a> with Prof. Bart Ripperda.</p>
@@ -328,7 +329,8 @@ function renderPage(n) {
     `<div class="fbody"><small>${esc(p.when)}<span data-views="TOTAL"></span></small><h2>${esc(p.title)}</h2>` +
     (p.findings ? `<ul>${p.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
     `<span class="more">Read the post →</span></div></a>`).join('')}</div>`;
-  pagev.innerHTML = `<a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
+  pagev.dataset.page = slug(n);
+  pagev.innerHTML = `<div class="sculpt" aria-hidden="true"></div><a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
     (n === 'Blog' ? posts() : n === 'Research' ? `<div class="sub-label first">Papers</div>${list('Papers')}<div class="sub-label">Research projects</div>${list('Research')}` : n === 'Work' ? `${list('Work')}<div class="sub-label">Honors</div><div class="list">${secByName('Honors').items.map(i => entryHTML(i, false)).join('')}</div>` : list(n));
   fillViews(pagev);
 }
@@ -367,38 +369,69 @@ function renderDetail(it) {
     `<div class="pager">${prev ? `<a class="prev" href="#${prev.id}">← <b>${esc(prev.title)}</b></a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}"><b>${esc(next.title)}</b> →</a>` : ''}</div>`;
 }
 
-/* Homepage: a slowly turning Lorenz attractor made of particles. It rests in its own space (the right margin on wide
-   screens, a block under the intro otherwise); the cursor scatters it and it drifts back into shape. */
+/* Particle sculptures: one set of particles that takes the shape of a strange attractor, a different one on each page.
+   Equations and parameters are the standard forms listed at dynamicmath.xyz/strange-attractors. The cursor scatters the
+   particles, part of each push sticks, and they slowly drift back; changing page makes them flow into the next shape. */
 const field = (() => {
-  const cv = document.getElementById('field'), ctx = cv.getContext('2d'), slot = document.getElementById('sculpt');
+  const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = 20000, PUSH = 120;
-  let w = 0, h = 0, sc = 1, cx = 0, cy = 0, ang = -.42, t = 0, on = false, raf = 0, ready = false;
-  let mx = -1e4, my = -1e4, pmx = mx, pmy = my, k = 1, W = 0, H = 0, img, buf, box;
-  // Sample the attractor once, centred and scaled to roughly unit size
-  const src = [];
-  { let x = .1, y = 0, z = 0; const dt = .003;
-    for (let i = 0; i < 2000 + N * 3; i++) {
-      const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z;
-      x += dx * dt; y += dy * dt; z += dz * dt;
-      if (i >= 2000 && (i - 2000) % 3 === 0 && src.length < N) src.push([x / 25, y / 25, (z - 26) / 25]);
-    } }
-  const P = src.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, ox: 0, oy: 0, d: 0 }));
+  const N = 20000, PUSH = 120, TILT = .45, CT = Math.cos(TILT), ST = Math.sin(TILT);
+
+  /* ---- Attractors: vector field, start point, Runge-Kutta step, steps skipped between samples ---- */
+  const DEF = {
+    aizawa: [(x, y, z) => [(z - .7) * x - 3.5 * y, 3.5 * x + (z - .7) * y, .6 + .95 * z - z * z * z / 3 - (x * x + y * y) * (1 + .25 * z) + .1 * z * x * x * x], [.1, 0, 0], .005, 3],
+    thomas: [(x, y, z) => [Math.sin(y) - .208186 * x, Math.sin(z) - .208186 * y, Math.sin(x) - .208186 * z], [.1, 0, .2], .06, 6],
+    threescroll: [(x, y, z) => [32.48 * (y - x) + .13 * x * z, 45.84 * x - x * z + 14.7 * y, 1.18 * z + x * y - .57 * x * x], [.1, 1, .1], .0006, 5],
+    sprott: [(x, y, z) => [y + 2.07 * x * y + x * z, 1 - 1.79 * x * x + y * z, x - x * x - y * y], [.1, .1, .1], .01, 3],
+    fourwing: [(x, y, z) => [.2 * x + y * z, .01 * x - .4 * y - x * z, -z - x * y], [1.3, 0, 0], .01, 4]
+  };
+  function rk4(f, p, h) {
+    const k1 = f(p[0], p[1], p[2]), k2 = f(p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]),
+      k3 = f(p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]), k4 = f(p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]);
+    return [0, 1, 2].map(i => p[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  }
+  // Centre on the bulk of the points and scale into about the unit cube, ignoring rare outliers
+  function fit(pts) {
+    const lo = [], hi = [];
+    for (let k = 0; k < 3; k++) { const v = pts.map(p => p[k]).sort((a, b) => a - b); lo[k] = v[Math.floor(v.length * .003)]; hi[k] = v[Math.floor(v.length * .997)]; }
+    const c = lo.map((v, k) => (v + hi[k]) / 2), s = 2 / Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+    return pts.map(p => [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]);
+  }
+  const cache = {};
+  function build(name) {
+    if (cache[name]) return cache[name];
+    const [f, start, h, every] = DEF[name], pts = [];
+    let p = start.slice();
+    for (let i = 0; i < 4000 + N * every; i++) {
+      p = rk4(f, p, h);
+      if (!isFinite(p[0] + p[1] + p[2])) { p = start.slice(); continue; }
+      if (i >= 4000 && (i - 4000) % every === 0) pts.push(p);
+    }
+    return (cache[name] = fit(pts));
+  }
+
+  /* ---- Particles ---- */
+  let w = 0, h = 0, sc = 1, cx = 0, cy = 0, ang = .6, on = false, raf = 0, ready = false, shape = 'aizawa', src = build('aizawa');
+  let mx = -1e4, my = -1e4, pmx = mx, pmy = my, k = 1, W = 0, H = 0, img, buf, box = [0, 0, 0, 0];
+  const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, ox: 0, oy: 0, d: 0 }));
+
+  // Where the figure lives: the block on the page if there is one, otherwise the empty margin on wide screens
   function place() {
-    if (slot.offsetParent) {
+    const view = document.querySelector('.view.on'), slot = view && view.querySelector('.sculpt');
+    if (slot && slot.offsetParent) {
       const r = slot.getBoundingClientRect();
       sc = Math.min(r.width / 2.6, r.height / 2); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
     } else {
       const side = (w - 728) / 2;
-      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; cy = (document.getElementById('home').getBoundingClientRect().top + 10) + sc;
+      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; cy = (view ? view.getBoundingClientRect().top : 0) + 10 + sc;
     }
   }
   function target() {
     place();
     const c = Math.cos(ang), s = Math.sin(ang);
     for (let i = 0; i < N; i++) {
-      const [x, y, z] = src[i];
-      P[i].tx = cx + (x * c - y * s) * sc + P[i].ox; P[i].ty = cy - z * sc + P[i].oy; P[i].d = x * s + y * c;
+      const [x, y, z] = src[i], yp = x * s + y * c, p = P[i];
+      p.tx = cx + (x * c - y * s) * sc + p.ox; p.ty = cy - (z * CT + yp * ST) * sc + p.oy; p.d = yp * CT - z * ST;
     }
   }
   function size() {
@@ -407,16 +440,11 @@ const field = (() => {
     W = Math.round(w * k); H = Math.round(h * k); cv.width = W; cv.height = H;
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer); box = [0, 0, W, H];
     target();
-    if (!ready || still) for (const p of P) {
-      const th = Math.random() * 6.2832, rr = Math.random() * sc * .15;
-      p.x = still ? p.tx : cx + Math.cos(th) * rr;
-      p.y = still ? p.ty : cy + Math.sin(th) * rr;
-    }
-    ready = true;
+    if (still) for (const p of P) { p.x = p.tx; p.y = p.ty; }
     if (still || !on) draw();
   }
   function step() {
-    t += 1; ang = -.42 + .3 * Math.sin(t * .004); target();
+    ang += .0022; target();
     const sx = mx - pmx, sy = my - pmy; pmx = mx; pmy = my;
     const spd = Math.min(40, Math.hypot(sx, sy));
     for (const p of P) {
@@ -460,21 +488,40 @@ const field = (() => {
     for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 260 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
   }
   addEventListener('resize', size);
-  addEventListener('scroll', () => { if (still) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } draw(); } }, { passive: true });
+  addEventListener('scroll', () => { if (still && on) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } draw(); } }, { passive: true });
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
   document.addEventListener('pointerleave', () => { mx = my = pmx = pmy = -1e4; });
   addEventListener('pointerdown', e => { if (on && !still && !e.target.closest('a, button')) burst(e.clientX, e.clientY); });
   document.addEventListener('visibilitychange', () => toggle(on));
   function toggle(v) {
     on = v; cancelAnimationFrame(raf);
+    if (on && !ready) { // first appearance: the particles bloom out from the middle of the figure's spot
+      target(); ready = true;
+      for (const p of P) { const th = Math.random() * 6.2832, rr = Math.random() * sc * .15; p.x = cx + Math.cos(th) * rr; p.y = cy + Math.sin(th) * rr; }
+    }
     if (on && !still && !document.hidden) raf = requestAnimationFrame(loop);
-    else if (on) { size(); }
+    else if (on) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } draw(); }
   }
+  // Switch to another attractor; the particles flow across to it
+  function setShape(name) {
+    if (!DEF[name] || name === shape) return;
+    shape = name; src = build(name);
+    if (still) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } if (on) draw(); }
+  }
+  // Build the other attractors in the background so switching pages is instant
+  setTimeout(() => Object.keys(DEF).forEach((n, i) => setTimeout(() => build(n), 150 * i)), 600);
   size();
-  return { toggle };
+  return { toggle, setShape };
 })();
 
-function show(view) { [home, pagev, detail, postv].forEach(v => v.classList.toggle('on', v === view)); document.body.classList.toggle('home-on', view === home); field.toggle(view === home); }
+const SHAPE_FOR = { home: 'aizawa', research: 'thomas', projects: 'threescroll', work: 'sprott', blog: 'fourwing' };
+function show(view, key) {
+  [home, pagev, detail, postv].forEach(v => v.classList.toggle('on', v === view));
+  const shape = view === home ? SHAPE_FOR.home : view === pagev ? SHAPE_FOR[key] : null;
+  document.body.classList.toggle('field-on', !!shape);
+  if (shape) field.setShape(shape);
+  field.toggle(!!shape);
+}
 
 function apply() {
   let h = (location.hash || '#home').slice(1); if (h === 'papers') h = 'research'; if (h === 'who-do-you-trust') h = 'trust-and-distrust';
@@ -483,7 +530,7 @@ function apply() {
   const post = POSTS.find(p => p.id === h);
   if (post) { renderPost(post); show(postv); sec = 'blog'; document.title = post.title + ' · Neer Mehta'; }
   else if (it && !it.href) { renderDetail(it); show(detail); sec = slug(it.sec); document.title = it.title + ' · Neer Mehta'; }
-  else if (pg) { renderPage(pg[0]); show(pagev); sec = h; document.title = pg[0] + ' · Neer Mehta'; }
+  else if (pg) { renderPage(pg[0]); show(pagev, h); sec = h; document.title = pg[0] + ' · Neer Mehta'; }
   else { show(home); document.title = 'Neer Mehta'; }
   links().forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
   window.scrollTo(0, 0);
