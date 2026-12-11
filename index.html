@@ -486,7 +486,7 @@ const field = (() => {
   }
   /* ---- Tracer: one point that really integrates the equations, so its path is a true chaotic trajectory. Nudge it with the cursor. ---- */
   const M = 1, L = 220, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
-  const C0 = [120, 120, 120], C1 = C0;
+  const C0 = [88, 88, 88], C1 = C0;
   let tr = [];
   function seed() {
     let q = [.1, 0, 0]; for (let i = 0; i < 3000; i++) q = rk4(FA, q, TH);
