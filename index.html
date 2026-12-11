@@ -132,8 +132,8 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
   .bar nav { gap: 16px; }
 }
 /* Homepage particle field */
-#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-body.field-on #field { opacity: 1; }
+#field, #trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+body.field-on #field, body.field-on #trail { opacity: 1; }
 .sculpt { float: right; width: 44%; height: 290px; margin: 0 0 10px 20px; }
 @media (max-width: 600px) { .sculpt { float: none; width: 100%; height: 250px; margin: 0 0 12px; } }
 @media (min-width: 1328px) { .sculpt { display: none; } }
@@ -142,6 +142,7 @@ body.field-on #field { opacity: 1; }
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
+<canvas id="trail" aria-hidden="true"></canvas>
 
 <header class="bar">
   <div class="col">
@@ -372,6 +373,7 @@ function renderDetail(it) {
    slowly drift back into shape. */
 const field = (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
+  const tcv = document.getElementById('trail'), tctx = tcv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N = 20000, PUSH = 120, TILT = .45, CT = Math.cos(TILT), ST = Math.sin(TILT);
 
@@ -384,11 +386,13 @@ const field = (() => {
       k3 = f(p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]), k4 = f(p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]);
     return [0, 1, 2].map(i => p[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
   }
+  let FIT = null;
   // Centre on the bulk of the points and scale into about the unit cube, ignoring rare outliers
   function fit(pts) {
     const lo = [], hi = [];
     for (let k = 0; k < 3; k++) { const v = pts.map(p => p[k]).sort((a, b) => a - b); lo[k] = v[Math.floor(v.length * .003)]; hi[k] = v[Math.floor(v.length * .997)]; }
     const c = lo.map((v, k) => (v + hi[k]) / 2), s = 2 / Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+    FIT = { c, s };
     return pts.map(p => [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]);
   }
   const cache = {};
@@ -435,6 +439,7 @@ const field = (() => {
     k = Math.min(devicePixelRatio || 1, 1.5);
     w = innerWidth; h = innerHeight;
     W = Math.round(w * k); H = Math.round(h * k); cv.width = W; cv.height = H;
+    tcv.width = W; tcv.height = H; tctx.setTransform(k, 0, 0, k, 0, 0);
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer); box = [0, 0, W, H];
     target();
     if (still) for (const p of P) { p.x = p.tx; p.y = p.ty; }
@@ -479,7 +484,54 @@ const field = (() => {
     if (ux1 > ux0 && uy1 > uy0) ctx.putImageData(img, 0, 0, ux0, uy0, ux1 - ux0, uy1 - uy0);
     box = nx1 > nx0 ? [nx0, ny0, nx1, ny1] : [0, 0, 0, 0];
   }
-  function loop() { step(); draw(); raf = requestAnimationFrame(loop); }
+  /* ---- Tracers: a few points that really integrate the equations. They start almost on top of each other, follow the
+     same path for a while, then split apart (sensitive dependence on initial conditions). Nudge one with the cursor. ---- */
+  const M = 7, L = 170, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
+  const C0 = [42, 118, 221], C1 = [232, 100, 47];  // blue to orange
+  let tr = [], age = 0;
+  function seed() {
+    let q = [.1, 0, 0]; for (let i = 0; i < 3000; i++) q = rk4(FA, q, TH);
+    tr = Array.from({ length: M }, (_, i) => ({ s: [q[0] + i * 6e-3, q[1], q[2]], h: [] }));
+    age = 0;
+    for (let f = 0; f < L; f++) advance();
+  }
+  function proj(u) {
+    const c = Math.cos(ang), s = Math.sin(ang), yp = u[0] * s + u[1] * c;
+    return [cx + (u[0] * c - u[1] * s) * sc, cy - (u[2] * CT + yp * ST) * sc];
+  }
+  function advance() {
+    for (const t of tr) {
+      for (let i = 0; i < SUB; i++) t.s = rk4(FA, t.s, TH);
+      const u = [(t.s[0] - FIT.c[0]) * FIT.s, (t.s[1] - FIT.c[1]) * FIT.s, (t.s[2] - FIT.c[2]) * FIT.s];
+      t.h.push(u); if (t.h.length > L) t.h.shift();
+    }
+  }
+  function stepTracers() {
+    if (!FIT) return;
+    if (!tr.length || age++ > 2200) seed();
+    advance();
+    for (const t of tr) {
+      const [hx, hy] = proj(t.h[t.h.length - 1]);
+      if (Math.hypot(hx - mx, hy - my) < 70) for (let k2 = 0; k2 < 3; k2++) t.s[k2] += (Math.random() - .5) * .05;
+    }
+  }
+  function drawTracers() {
+    tctx.clearRect(0, 0, w, h);
+    tctx.lineCap = 'round'; tctx.lineJoin = 'round';
+    tr.forEach((t, i) => {
+      const m = i / (M - 1), col = C0.map((v, k2) => Math.round(v + (C1[k2] - v) * m)).join(',');
+      const n = t.h.length, pts = t.h.map(proj);
+      for (let g = 0; g < GR; g++) {
+        const a = Math.floor(n * g / GR), b = Math.min(n - 1, Math.floor(n * (g + 1) / GR));
+        if (b <= a) continue;
+        tctx.beginPath(); tctx.moveTo(pts[a][0], pts[a][1]);
+        for (let j = a + 1; j <= b; j++) tctx.lineTo(pts[j][0], pts[j][1]);
+        tctx.strokeStyle = `rgba(${col},${(.06 + .8 * (g + 1) / GR).toFixed(2)})`; tctx.lineWidth = .8 + 1.3 * (g + 1) / GR; tctx.stroke();
+      }
+      if (n) { tctx.fillStyle = `rgb(${col})`; tctx.beginPath(); tctx.arc(pts[n - 1][0], pts[n - 1][1], 2.6, 0, 6.2832); tctx.fill(); }
+    });
+  }
+  function loop() { step(); draw(); stepTracers(); drawTracers(); raf = requestAnimationFrame(loop); }
   // A click on empty space sends out a burst
   function burst(x, y) {
     for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 260 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
@@ -492,6 +544,7 @@ const field = (() => {
   document.addEventListener('visibilitychange', () => toggle(on));
   function toggle(v) {
     on = v; cancelAnimationFrame(raf);
+    if (!on) tctx.clearRect(0, 0, w, h);
     if (on && !ready) { // first appearance: the particles bloom out from the middle of the figure's spot
       target(); ready = true;
       for (const p of P) { const th = Math.random() * 6.2832, rr = Math.random() * sc * .15; p.x = cx + Math.cos(th) * rr; p.y = cy + Math.sin(th) * rr; }
