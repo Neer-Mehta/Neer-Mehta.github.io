@@ -363,46 +363,79 @@ function renderDetail(it) {
     `<div class="pager">${prev ? `<a class="prev" href="#${prev.id}">← <b>${esc(prev.title)}</b></a>` : '<span></span>'}${next ? `<a class="next" href="#${next.id}"><b>${esc(next.title)}</b> →</a>` : ''}</div>`;
 }
 
-/* Homepage particle field: drifting points that link up when close and part around the cursor */
+/* Homepage: a slowly turning Lorenz attractor made of particles. The cursor scatters them; they drift back into shape. */
 const field = (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LINK = 120, PUSH = 130;
-  let w = 0, h = 0, pts = [], on = false, raf = 0, mx = -1e4, my = -1e4;
+  const N = 4200, PUSH = 110;
+  let w = 0, h = 0, sc = 1, cx = 0, cy = 0, ang = -.42, t = 0, on = false, raf = 0, ready = false;
+  let mx = -1e4, my = -1e4, pmx = mx, pmy = my;
+  // Sample the attractor once, centred and scaled to roughly unit size
+  const src = [];
+  { let x = .1, y = 0, z = 0; const dt = .006;
+    for (let i = 0; i < 1500 + N * 4; i++) {
+      const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z;
+      x += dx * dt; y += dy * dt; z += dz * dt;
+      if (i >= 1500 && (i - 1500) % 4 === 0 && src.length < N) src.push([x / 25, y / 25, (z - 25) / 25]);
+    } }
+  const P = src.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, d: 0, r: Math.random() < .1 ? 1.8 : 1.1 }));
+  function target() {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    for (let i = 0; i < P.length; i++) {
+      const [x, y, z] = src[i];
+      P[i].tx = cx + (x * c - y * s) * sc; P[i].ty = cy - z * sc; P[i].d = x * s + y * c;
+    }
+  }
   function size() {
-    const d = Math.min(devicePixelRatio || 1, 2);
+    const k = Math.min(devicePixelRatio || 1, 2);
     w = innerWidth; h = innerHeight;
-    cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.min(110, Math.round(w * h / 14000));
-    while (pts.length < n) pts.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: 1 + Math.random() * 1.2 });
-    pts.length = n;
+    cv.width = w * k; cv.height = h * k; ctx.setTransform(k, 0, 0, k, 0, 0);
+    const side = (w - 728) / 2;
+    if (side > 300) { sc = Math.min(side * .4, h * .34); cx = w - side / 2 - 12; cy = h * .52; }
+    else { sc = Math.min(w, h) * .32; cx = w / 2; cy = h * .54; }
+    target();
+    if (!ready || still) for (const p of P) {
+      p.x = still ? p.tx : p.tx + (Math.random() - .5) * w;
+      p.y = still ? p.ty : p.ty + (Math.random() - .5) * h;
+    }
+    ready = true;
     if (still || !on) draw();
   }
+  // Dim the particles behind the text column so the writing stays readable
+  const fade = x => Math.max(.45, Math.min(1, (Math.abs(x - w / 2) - 330) / 80 + .45));
   function step() {
-    for (const p of pts) {
+    t += 1; ang = -.42 + .3 * Math.sin(t * .004); target();
+    const sx = mx - pmx, sy = my - pmy; pmx = mx; pmy = my;
+    const spd = Math.min(40, Math.hypot(sx, sy));
+    for (const p of P) {
+      p.vx += (p.tx - p.x) * .018; p.vy += (p.ty - p.y) * .018;
       const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
-      if (d2 < PUSH * PUSH && d2 > 1) { const f = (1 - Math.sqrt(d2) / PUSH) * .6 / Math.sqrt(d2); p.vx += dx * f; p.vy += dy * f; }
-      p.vx *= .96; p.vy *= .96;
-      const sp = Math.hypot(p.vx, p.vy); if (sp < .12) { p.vx += (Math.random() - .5) * .04; p.vy += (Math.random() - .5) * .04; }
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
-      if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+      if (d2 < PUSH * PUSH) {
+        const d = Math.sqrt(d2) || 1, f = (1 - d / PUSH) * (.4 + spd * .14);
+        p.vx += dx / d * f + sx * .04; p.vy += dy / d * f + sy * .04;
+      }
+      p.vx *= .9; p.vy *= .9; p.x += p.vx; p.y += p.vy;
     }
   }
-  const fade = x => Math.max(.3, Math.min(1, (Math.abs(x - w / 2) - 260) / 160 + .3));
+  const LV = 6, paths = [];
   function draw() {
     ctx.clearRect(0, 0, w, h);
-    ctx.lineWidth = 1;
-    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < LINK) { ctx.strokeStyle = `rgba(17,17,17,${(1 - d / LINK) * .14 * Math.min(fade(a.x), fade(b.x))})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    for (let k = 0; k < LV; k++) paths[k] = new Path2D();
+    for (const p of P) {
+      const a = (.2 + .55 * Math.max(0, Math.min(1, (p.d + 1.2) / 2.4))) * fade(p.x);
+      paths[Math.min(LV - 1, (a / .75 * LV) | 0)].rect(p.x, p.y, p.r, p.r);
     }
-    for (const p of pts) { ctx.fillStyle = `rgba(17,17,17,${.36 * fade(p.x)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+    for (let k = 0; k < LV; k++) { ctx.fillStyle = `rgba(17,17,17,${((k + .5) / LV * .75).toFixed(3)})`; ctx.fill(paths[k]); }
   }
   function loop() { step(); draw(); raf = requestAnimationFrame(loop); }
+  // A click on empty space sends out a burst
+  function burst(x, y) {
+    for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 260 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
+  }
   addEventListener('resize', size);
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  document.addEventListener('pointerleave', () => { mx = my = -1e4; });
+  document.addEventListener('pointerleave', () => { mx = my = pmx = pmy = -1e4; });
+  addEventListener('pointerdown', e => { if (on && !still && !e.target.closest('a, button')) burst(e.clientX, e.clientY); });
   document.addEventListener('visibilitychange', () => toggle(on));
   function toggle(v) {
     on = v; cancelAnimationFrame(raf);
