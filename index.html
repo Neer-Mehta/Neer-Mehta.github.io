@@ -134,8 +134,9 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
 /* Homepage particle field */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
 body.home-on #field { opacity: 1; }
-#sculpt { height: min(440px, 62vw); margin-top: 12px; }
-@media (min-width: 1440px) { #sculpt { display: none; } }
+#sculpt { float: right; width: 44%; height: 290px; margin: 0 0 10px 20px; }
+@media (max-width: 600px) { #sculpt { float: none; width: 100%; height: 250px; margin: 0 0 12px; } }
+@media (min-width: 1328px) { #sculpt { display: none; } }
 </style>
 <script id="gc" data-goatcounter="https://nmm.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -152,6 +153,7 @@ body.home-on #field { opacity: 1; }
 <main>
   <div class="col">
     <section class="view landing" id="home" aria-label="Home">
+      <div id="sculpt" aria-hidden="true"></div>
       <p>Hi, I'm Neer!</p>
       <p>I study Applied Math and AI at Cornell. I am a 2026 <a href="https://goldwaterscholarship.gov/" target="_blank" rel="noopener">Goldwater Scholar</a> in Mathematical Sciences.</p>
       <p>I <a href="#research">research</a> AI alignment and safety with Prof. Lionel Levine. <a href="https://arxiv.org/abs/2605.16378" target="_blank" rel="noopener">Our paper</a> is about mixing times, metastable traps, and failures/biases in MLMs. Before that I worked on <a href="#meshes">adaptive mesh refinement</a> for PDE simulations at UW–Madison with Dr. Maurice Fabien, and published <a href="#raytracing">ray tracing of black holes and wormholes</a> with Prof. Bart Ripperda.</p>
@@ -159,7 +161,6 @@ body.home-on #field { opacity: 1; }
       <p class="meta">Academic interests: AI Research in Alignment and Safety, Stochastic processes, Nonlinear Dynamics and Chaos, RL, Applied Math.</p>
       <p class="meta">Outside of class: Formula 1, Tennis, Chess, Piano, Jazz</p>
       <p>I'm part of Cornell AI Alignment, Cornell Venture Capital, Cornell Poker Club, the Math+AI Lab and Long-term AI Research.</p>
-      <div id="sculpt" aria-hidden="true"></div>
     </section>
     <section class="view page" id="page" aria-label="Section"></section>
     <section class="view detail" id="detail" aria-label="Detail"></section>
@@ -386,10 +387,10 @@ const field = (() => {
   function place() {
     if (slot.offsetParent) {
       const r = slot.getBoundingClientRect();
-      sc = Math.min(r.width / 2.5, r.height / 2); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      sc = Math.min(r.width / 2.6, r.height / 2); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
     } else {
       const side = (w - 728) / 2;
-      sc = Math.min(side / 2.5, h * .42); cx = w - side / 2; cy = h * .5;
+      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; cy = (document.getElementById('home').getBoundingClientRect().top + 10) + sc;
     }
   }
   function target() {
@@ -407,8 +408,9 @@ const field = (() => {
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer); box = [0, 0, W, H];
     target();
     if (!ready || still) for (const p of P) {
-      p.x = still ? p.tx : p.tx + (Math.random() - .5) * w;
-      p.y = still ? p.ty : p.ty + (Math.random() - .5) * h;
+      const th = Math.random() * 6.2832, rr = Math.random() * sc * .15;
+      p.x = still ? p.tx : cx + Math.cos(th) * rr;
+      p.y = still ? p.ty : cy + Math.sin(th) * rr;
     }
     ready = true;
     if (still || !on) draw();
