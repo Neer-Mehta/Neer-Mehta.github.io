@@ -421,10 +421,10 @@ const field = (() => {
     const view = document.querySelector('.view.on'), slot = view && view.querySelector('.sculpt');
     if (slot && slot.offsetParent) {
       const r = slot.getBoundingClientRect();
-      sc = Math.min(r.width / 2.6, r.height / 2); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      sc = Math.min(r.width / 2.6, r.height / 2); cx = r.left + r.width / 2; cy = r.top + scrollY + r.height / 2;  // page position, so it stays put on screen when scrolling
     } else {
       const side = (w - 728) / 2;
-      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; cy = (view ? view.getBoundingClientRect().top : 0) + 10 + sc;
+      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; cy = (view ? view.getBoundingClientRect().top + scrollY : 0) + 10 + sc;
     }
   }
   function target() {
