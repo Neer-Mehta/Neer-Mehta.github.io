@@ -428,7 +428,6 @@ const field = (() => {
     }
   }
   function target() {
-    place();
     const c = Math.cos(ang), s = Math.sin(ang);
     for (let i = 0; i < N; i++) {
       const [x, y, z] = src[i], yp = x * s + y * c, p = P[i];
@@ -440,6 +439,8 @@ const field = (() => {
     w = innerWidth; h = innerHeight;
     W = Math.round(w * k); H = Math.round(h * k); cv.width = W; cv.height = H;
     tcv.width = W; tcv.height = H; tctx.setTransform(k, 0, 0, k, 0, 0);
+    for (const c of [cv, tcv]) { c.style.width = w + 'px'; c.style.height = h + 'px'; }  // fixed size: browser-bar changes on scroll can't stretch it
+    place();
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer); box = [0, 0, W, H];
     target();
     if (still) for (const p of P) { p.x = p.tx; p.y = p.ty; }
@@ -534,7 +535,8 @@ const field = (() => {
   function burst(x, y) {
     for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 110 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
   }
-  addEventListener('resize', size);
+  addEventListener('resize', () => { if (innerWidth !== w) size(); });
+  addEventListener('load', () => { place(); });
   addEventListener('scroll', () => { if (still && on) { target(); for (const p of P) { p.x = p.tx; p.y = p.ty; } draw(); } }, { passive: true });
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
   document.addEventListener('pointerleave', () => { mx = my = pmx = pmy = -1e4; });
@@ -542,6 +544,7 @@ const field = (() => {
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (on && !still && !document.hidden) raf = requestAnimationFrame(loop); });
   function toggle(v) {
     on = v; cancelAnimationFrame(raf);
+    if (on) place();
     if (!on) tctx.clearRect(0, 0, w, h);
     if (on && !ready) { // first appearance: the particles bloom out from the middle of the figure's spot
       target(); ready = true;
