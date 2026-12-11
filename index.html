@@ -417,17 +417,19 @@ const field = (() => {
   const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, ox: 0, oy: 0, d: 0 }));
 
   // Where the figure lives: the block on the page if there is one, otherwise the empty margin on wide screens
+  let pageY = 0, lastSY = 0;  // the figure's place on the page; it scrolls with the text
   function place() {
     const view = document.querySelector('.view.on'), slot = view && view.querySelector('.sculpt');
     if (slot && slot.offsetParent) {
       const r = slot.getBoundingClientRect();
-      sc = Math.min(r.width / 2.6, r.height / 2); cx = r.left + r.width / 2; cy = r.top + scrollY + r.height / 2;  // page position, so it stays put on screen when scrolling
+      sc = Math.min(r.width / 2.6, r.height / 2); cx = r.left + r.width / 2; pageY = r.top + scrollY + r.height / 2;
     } else {
       const side = (w - 728) / 2;
-      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; cy = (view ? view.getBoundingClientRect().top + scrollY : 0) + 10 + sc;
+      sc = Math.min(side / 2.5, h * .4); cx = w - side / 2; pageY = (view ? view.getBoundingClientRect().top + scrollY : 0) + 10 + sc;
     }
   }
   function target() {
+    cy = pageY - scrollY;
     const c = Math.cos(ang), s = Math.sin(ang);
     for (let i = 0; i < N; i++) {
       const [x, y, z] = src[i], yp = x * s + y * c, p = P[i];
@@ -447,6 +449,8 @@ const field = (() => {
     if (still || !on) draw();
   }
   function step() {
+    const ds = lastSY - scrollY; lastSY = scrollY;
+    if (ds) for (const p of P) p.y += ds;
     ang += .0009; target();
     const sx = mx - pmx, sy = my - pmy; pmx = mx; pmy = my;
     const spd = Math.min(40, Math.hypot(sx, sy));
@@ -544,7 +548,7 @@ const field = (() => {
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (on && !still && !document.hidden) raf = requestAnimationFrame(loop); });
   function toggle(v) {
     on = v; cancelAnimationFrame(raf);
-    if (on) place();
+    if (on) { place(); lastSY = scrollY; }
     if (!on) tctx.clearRect(0, 0, w, h);
     if (on && !ready) { // first appearance: the particles bloom out from the middle of the figure's spot
       target(); ready = true;
