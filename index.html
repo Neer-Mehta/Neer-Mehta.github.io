@@ -36,6 +36,7 @@ header.bar .col { display: flex; justify-content: space-between; align-items: ce
 .bar nav { display: flex; gap: 22px; }
 .bar nav a { padding: 12px 0; }
 .bar nav a.active { border-bottom: 1px solid var(--fg); }
+@media (max-width: 460px) { header.bar .col { flex-direction: column; align-items: flex-start; gap: 0; } .bar .name { padding-bottom: 0; } }
 
 main { flex: 1; }
 .view { display: none; padding: 28px 0 32px; }
@@ -312,7 +313,7 @@ async function fillViews(root) {
 }
 
 const nav = document.getElementById('nav'), links = () => [...nav.querySelectorAll('a')];
-nav.innerHTML = PAGES.map(([n]) => `<a href="#${slug(n)}" data-sec="${slug(n)}">${n}</a>`).join('');
+nav.innerHTML = `<a href="#home" data-sec="home">Home</a>` + PAGES.map(([n]) => `<a href="#${slug(n)}" data-sec="${slug(n)}">${n}</a>`).join('');
 
 const home = document.getElementById('home'), pagev = document.getElementById('page'), detail = document.getElementById('detail'), postv = document.getElementById('post');
 
@@ -329,7 +330,7 @@ function renderPage(n) {
     `<div class="fbody"><small>${esc(p.when)}<span data-views="TOTAL"></span></small><h2>${esc(p.title)}</h2>` +
     (p.findings ? `<ul>${p.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
     `<span class="more">Read the post →</span></div></a>`).join('')}</div>`;
-  pagev.innerHTML = `<a class="back" href="#home">← Home</a><h1>${esc(n)}</h1>` +
+  pagev.innerHTML = `<h1>${esc(n)}</h1>` +
     (n === 'Blog' ? posts() : n === 'Research' ? `<div class="sub-label first">Papers</div>${list('Papers')}<div class="sub-label">Research projects</div>${list('Research')}` : n === 'Work' ? `${list('Work')}<div class="sub-label">Honors</div><div class="list">${secByName('Honors').items.map(i => entryHTML(i, false)).join('')}</div>` : list(n));
   fillViews(pagev);
 }
@@ -583,7 +584,7 @@ function apply() {
   if (post) { renderPost(post); show(postv); sec = 'blog'; document.title = post.title + ' · Neer Mehta'; }
   else if (it && !it.href) { renderDetail(it); show(detail); sec = slug(it.sec); document.title = it.title + ' · Neer Mehta'; }
   else if (pg) { renderPage(pg[0]); show(pagev); sec = h; document.title = pg[0] + ' · Neer Mehta'; }
-  else { show(home); document.title = 'Neer Mehta'; }
+  else { show(home); sec = 'home'; document.title = 'Neer Mehta'; }
   links().forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
   window.scrollTo(0, 0);
   track(post ? '/blog/' + post.id : (it && !it.href) || pg ? '/' + h : '/');
