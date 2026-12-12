@@ -36,7 +36,8 @@ header.bar .col { display: flex; justify-content: space-between; align-items: ce
 .bar .name { padding: 12px 0; white-space: nowrap; }
 .bar nav { display: flex; gap: 22px; }
 .bar nav a { padding: 12px 0; }
-.bar nav a.active { border-bottom: 1px solid var(--fg); }
+.bar nav { position: relative; }
+.bar nav .ink { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--fg); transition: transform .45s cubic-bezier(.6,0,.2,1), width .45s cubic-bezier(.6,0,.2,1); }
 @media (max-width: 460px) { header.bar .col { flex-direction: column; align-items: flex-start; gap: 0; } .bar .name { padding-bottom: 0; } }
 
 main { flex: 1; }
@@ -547,6 +548,27 @@ function show(view) {
   field.toggle(view === home);
 }
 
+// Page transition: a line glides to the chosen tab, and the new page comes into focus a line at a time
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ink = nav.appendChild(Object.assign(document.createElement('span'), { className: 'ink' }));
+function moveInk() {
+  const a = nav.querySelector('a.active');
+  if (!a) { ink.style.width = '0'; return; }
+  ink.style.width = a.offsetWidth + 'px';
+  ink.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop + a.offsetHeight - 1}px)`;
+}
+addEventListener('resize', moveInk);
+document.fonts.ready.then(moveInk);
+function reveal(view) {
+  if (calm || !view) return;
+  // step into plain wrappers so rows arrive one by one; the figure's slot is left alone
+  const rows = el => el.matches('.sculpt') ? [] : el.children.length > 1 && el.matches('div:not([class]), ul, ol, .list') ? [...el.children].flatMap(rows) : [el];
+  [...view.children].flatMap(rows).forEach((el, i) => {
+    const long = el.offsetHeight > innerHeight;  // don't blur very tall blocks such as a whole article
+    el.animate([{ opacity: 0, transform: 'translateY(10px)', filter: long ? 'none' : 'blur(7px)' }, { opacity: 1, transform: 'none', filter: long ? 'none' : 'blur(0)' }],
+      { duration: 520, delay: Math.min(i, 10) * 55, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  });
+}
 function apply() {
   let h = (location.hash || '#home').slice(1); if (h === 'papers') h = 'research'; if (h === 'who-do-you-trust') h = 'trust-and-distrust';
   const it = byId[h], pg = PAGES.find(p => slug(p[0]) === h);
@@ -557,6 +579,8 @@ function apply() {
   else if (pg) { renderPage(pg[0]); show(pagev); sec = h; document.title = pg[0] + ' · Neer Mehta'; }
   else { show(home); sec = 'home'; document.title = 'Neer Mehta'; }
   links().forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
+  moveInk();
+  reveal(document.querySelector('.view.on'));
   window.scrollTo(0, 0);
   track(post ? '/blog/' + post.id : (it && !it.href) || pg ? '/' + h : '/');
 }
