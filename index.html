@@ -490,13 +490,13 @@ const field = (() => {
     box = nx1 > nx0 ? [nx0, ny0, nx1, ny1] : [0, 0, 0, 0];
   }
   /* ---- Tracer: one point that really integrates the equations, so its path is a true chaotic trajectory. Nudge it with the cursor. ---- */
-  const M = 1, L = 220, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
+  const M = 1, L = 130, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
   const C0 = [88, 88, 88], C1 = C0;
-  let tr = [];
+  let tr = [], wait = 0;
   function seed() {
     let q = [.1, 0, 0]; for (let i = 0; i < 3000; i++) q = rk4(FA, q, TH);
     tr = Array.from({ length: M }, (_, i) => ({ s: [q[0] + i * 6e-3, q[1], q[2]], h: [] }));
-    for (let f = 0; f < L; f++) advance();
+    wait = 90;  // let the particles form first; then the path starts from nothing and grows
   }
   function proj(u) {
     const c = Math.cos(ang), s = Math.sin(ang), yp = u[0] * s + u[1] * c;
@@ -506,15 +506,17 @@ const field = (() => {
     for (const t of tr) {
       for (let i = 0; i < SUB; i++) t.s = rk4(FA, t.s, TH);
       const u = [(t.s[0] - FIT.c[0]) * FIT.s, (t.s[1] - FIT.c[1]) * FIT.s, (t.s[2] - FIT.c[2]) * FIT.s];
-      t.h.push(u); if (t.h.length > L) t.h.shift();
+      t.h.push({ u, ox: 0, oy: 0 }); if (t.h.length > L) t.h.shift();
     }
   }
   function stepTracers() {
     if (!FIT) return;
     if (!tr.length || !isFinite(tr[0].s[0] + tr[0].s[1] + tr[0].s[2])) seed();
+    if (wait > 0) { wait--; return; }
     advance();
     for (const t of tr) {
-      const [hx, hy] = proj(t.h[t.h.length - 1]);
+      if (!t.h.length) continue;
+      const [hx, hy] = proj(t.h[t.h.length - 1].u);
       if (Math.hypot(hx - mx, hy - my) < 70) for (let k2 = 0; k2 < 3; k2++) t.s[k2] += (Math.random() - .5) * .05;
     }
   }
@@ -523,7 +525,13 @@ const field = (() => {
     tctx.lineCap = 'round'; tctx.lineJoin = 'round';
     tr.forEach((t, i) => {
       const m = 0, col = C0.map((v, k2) => Math.round(v + (C1[k2] - v) * m)).join(',');
-      const n = t.h.length, pts = t.h.map(proj);
+      const n = t.h.length, pts = t.h.map(q => {
+        const [x, y] = proj(q.u);  // the cursor scatters the path like it scatters the particles, and it settles back
+        const dx = x + q.ox - mx, dy = y + q.oy - my, d = Math.hypot(dx, dy);
+        if (d < PUSH) { const f = (1 - d / PUSH) * 4 / (d || 1); q.ox += dx * f; q.oy += dy * f; }
+        q.ox *= .9; q.oy *= .9;
+        return [x + q.ox, y + q.oy];
+      });
       for (let g = 0; g < GR; g++) {
         const a = Math.floor(n * g / GR), b = Math.min(n - 1, Math.floor(n * (g + 1) / GR));
         if (b <= a) continue;
