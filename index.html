@@ -388,13 +388,11 @@ const field = (() => {
       k3 = f(p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]), k4 = f(p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]);
     return [0, 1, 2].map(i => p[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
   }
-  let FIT = null;
   // Centre on the bulk of the points and scale into about the unit cube, ignoring rare outliers
   function fit(pts) {
     const lo = [], hi = [];
     for (let k = 0; k < 3; k++) { const v = pts.map(p => p[k]).sort((a, b) => a - b); lo[k] = v[Math.floor(v.length * .003)]; hi[k] = v[Math.floor(v.length * .997)]; }
     const c = lo.map((v, k) => (v + hi[k]) / 2), s = 2 / Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
-    FIT = { c, s };
     return pts.map(p => [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]);
   }
   const cache = {};
@@ -491,63 +489,35 @@ const field = (() => {
     if (ux1 > ux0 && uy1 > uy0) ctx.putImageData(img, 0, 0, ux0, uy0, ux1 - ux0, uy1 - uy0);
     box = nx1 > nx0 ? [nx0, ny0, nx1, ny1] : [0, 0, 0, 0];
   }
-  /* ---- Tracer: one point that really integrates the equations, so its path is a true chaotic trajectory. Nudge it with the cursor. ---- */
-  const M = 1, L = 130, SUB = 6, TH = .006, GR = 8, FA = DEF.aizawa[0];
-  const C0 = [88, 88, 88], C1 = C0;
-  let tr = [], wait = 0;
-  function seed() {
-    let q = [.1, 0, 0]; for (let i = 0; i < 3000; i++) q = rk4(FA, q, TH);
-    tr = Array.from({ length: M }, (_, i) => ({ s: [q[0] + i * 6e-3, q[1], q[2]], h: [] }));
-    wait = 90;  // let the particles form first; then the path starts from nothing and grows
-  }
-  function proj(u) {
-    const c = Math.cos(ang), s = Math.sin(ang), yp = u[0] * s + u[1] * c;
-    return [cx + (u[0] * c - u[1] * s) * sc, cy - (u[2] * CT + yp * ST) * sc];
-  }
-  function advance() {
-    for (const t of tr) {
-      for (let i = 0; i < SUB; i++) t.s = rk4(FA, t.s, TH);
-      const u = [(t.s[0] - FIT.c[0]) * FIT.s, (t.s[1] - FIT.c[1]) * FIT.s, (t.s[2] - FIT.c[2]) * FIT.s];
-      t.h.push({ u, ox: 0, oy: 0 }); if (t.h.length > L) t.h.shift();
-    }
-  }
+  /* ---- Tracer: the particles are consecutive points of one trajectory, so the tracer just lights them up in order.
+     It always sits on real dots: when the cursor or a click scatters them, the path breaks apart and goes with them. ---- */
+  const TAIL = 300, SPEED = 2.4;  // particles in the tail, and particles the head advances per frame
+  let head = 0, len = 0, wait = 90;  // wait: let the figure form before the path starts growing
   function stepTracers() {
-    if (!FIT) return;
-    if (!tr.length || !isFinite(tr[0].s[0] + tr[0].s[1] + tr[0].s[2])) seed();
     if (wait > 0) { wait--; return; }
-    advance();
-    for (const t of tr) {
-      if (!t.h.length) continue;
-      const [hx, hy] = proj(t.h[t.h.length - 1].u);
-      if (Math.hypot(hx - mx, hy - my) < 70) for (let k2 = 0; k2 < 3; k2++) t.s[k2] += (Math.random() - .5) * .05;
-    }
+    head = (head + SPEED) % N; len = Math.min(TAIL, len + SPEED);
   }
   function drawTracers() {
     tctx.clearRect(0, 0, w, h);
-    tctx.lineCap = 'round'; tctx.lineJoin = 'round';
-    tr.forEach((t, i) => {
-      const m = 0, col = C0.map((v, k2) => Math.round(v + (C1[k2] - v) * m)).join(',');
-      const n = t.h.length, pts = t.h.map(q => {
-        const [x, y] = proj(q.u);  // the cursor scatters the path like it scatters the particles, and it settles back
-        const dx = x + q.ox - mx, dy = y + q.oy - my, d = Math.hypot(dx, dy);
-        if (d < PUSH) { const f = (1 - d / PUSH) * 4 / (d || 1); q.ox += dx * f; q.oy += dy * f; }
-        q.ox *= .9; q.oy *= .9;
-        return [x + q.ox, y + q.oy];
-      });
-      for (let g = 0; g < GR; g++) {
-        const a = Math.floor(n * g / GR), b = Math.min(n - 1, Math.floor(n * (g + 1) / GR));
-        if (b <= a) continue;
-        tctx.beginPath(); tctx.moveTo(pts[a][0], pts[a][1]);
-        for (let j = a + 1; j <= b; j++) tctx.lineTo(pts[j][0], pts[j][1]);
-        tctx.strokeStyle = `rgba(${col},${(.05 + .75 * (g + 1) / GR).toFixed(2)})`; tctx.lineWidth = .8 + 1.3 * (g + 1) / GR; tctx.stroke();
+    if (len < 1) return;
+    tctx.lineCap = 'round';
+    const end = Math.floor(head), n = Math.floor(len);
+    let prev = null;
+    for (let j = n; j >= 0; j--) {
+      const i = (end - j + N) % N, p = P[i], f = 1 - j / (n + 1);  // f: 0 at the tail, 1 at the head
+      tctx.strokeStyle = tctx.fillStyle = `rgba(88,88,88,${(.15 + .85 * f).toFixed(2)})`;
+      // join neighbours only while they are as close as they are at rest, so a scattered path falls apart into dots
+      if (prev && i && Math.hypot(p.x - prev.x, p.y - prev.y) < Math.hypot(p.tx - prev.tx, p.ty - prev.ty) + 3) {
+        tctx.lineWidth = .6 + 1.6 * f; tctx.beginPath(); tctx.moveTo(prev.x, prev.y); tctx.lineTo(p.x, p.y); tctx.stroke();
       }
-      if (n) { tctx.fillStyle = `rgb(${col})`; tctx.beginPath(); tctx.arc(pts[n - 1][0], pts[n - 1][1], 2.6, 0, 6.2832); tctx.fill(); }
-    });
+      tctx.beginPath(); tctx.arc(p.x, p.y, j ? .5 + 1.1 * f : 2.6, 0, 6.2832); tctx.fill();
+      prev = p;
+    }
   }
   function loop() { step(); draw(); stepTracers(); drawTracers(); raf = requestAnimationFrame(loop); }
   // A click on empty space sends out a burst
   function burst(x, y) {
-    for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 110 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
+    for (const p of P) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = 230 / (d + 60); p.vx += dx / d * f; p.vy += dy / d * f; }
   }
   addEventListener('resize', () => { if (innerWidth !== w) size(); });
   addEventListener('load', () => { place(); });
