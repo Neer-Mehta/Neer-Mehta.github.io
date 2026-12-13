@@ -600,10 +600,6 @@ const field = (() => {
       }
       prev = p;
     }
-    // the particle itself, larger when it is near the viewer, with a pale rim so it stands out against the dark strands
-    const r = 4.2 * FOCAL / (FOCAL + prev.d * 1.6);
-    tctx.fillStyle = 'rgba(17,17,17,.12)'; tctx.beginPath(); tctx.arc(prev.x, prev.y, r * 2.6, 0, 6.2832); tctx.fill();
-    tctx.fillStyle = '#111'; tctx.strokeStyle = '#fbfaf8'; tctx.lineWidth = 1.6; tctx.beginPath(); tctx.arc(prev.x, prev.y, r, 0, 6.2832); tctx.fill(); tctx.stroke();
   }
   function loop() { step(); draw(); stepTracers(); drawTracers(); raf = requestAnimationFrame(loop); }
 
