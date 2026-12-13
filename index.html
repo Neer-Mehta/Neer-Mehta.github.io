@@ -407,8 +407,8 @@ const field = (() => {
     knot: ['clifford', -1.3206, 1.9955, -.2827, 1.1664]
   };
   // Each click on the figure moves to the next one
-  const ORDER = ['ribbons', 'gull', 'orbit', 'aizawa', 'lace', 'dadras', 'shell', 'sails',
-    'threescroll', 'cage', 'knot', 'fourwing', 'twist', 'sprott', 'thomas', 'drip'];
+  const ORDER = ['dadras', 'shell', 'sails', 'threescroll', 'cage', 'knot', 'fourwing', 'twist',
+    'sprott', 'thomas', 'drip', 'ribbons', 'gull', 'orbit', 'aizawa', 'lace'];
   function rk4(f, p, h) {
     const k1 = f(p[0], p[1], p[2]), k2 = f(p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]),
       k3 = f(p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]), k4 = f(p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]);
@@ -462,7 +462,7 @@ const field = (() => {
   /* ---- Particles ---- */
   const FOCAL = 4.2;  // perspective: smaller is more dramatic
   let w = 0, h = 0, sc = 1, cx = 0, cy = 0, ang = .6, on = false, raf = 0, ready = false, time = 0;
-  let at = 0, src = build(ORDER[0]), tilt = .95;  // rings are viewed from higher up than the flows
+  let at = 0, src = build(ORDER[0]), tilt = .5;  // rings are viewed from higher up than the other shapes
   let yaw = 0, pitch = 0;  // the view leans toward the cursor
   let fresh = true;  // true when the targets jump (new shape, new layout), so particles fly there instead of being carried
   let parked = false;  // true after the particles have been sucked into a tab
