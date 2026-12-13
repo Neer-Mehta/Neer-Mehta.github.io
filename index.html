@@ -378,7 +378,7 @@ const field = (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
   const tcv = document.getElementById('trail'), tctx = tcv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = 20000, PUSH = 90, TILT = .45, CT = Math.cos(TILT), ST = Math.sin(TILT);
+  const N = 24000, PUSH = 90, TILT = .45, CT = Math.cos(TILT), ST = Math.sin(TILT);
 
   /* ---- Attractors: vector field, start point, Runge-Kutta step, steps skipped between samples ---- */
   const DEF = {
