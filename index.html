@@ -135,8 +135,8 @@ footer svg { width: 20px; height: 20px; fill: currentColor; }
   .bar nav { gap: 16px; }
 }
 /* Homepage particle field */
-#field, #trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; }
-body.field-on #field, body.field-on #trail { opacity: 1; transition: opacity .6s ease; }  /* fade in only; leaving is instant */
+#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; }
+body.field-on #field { opacity: 1; transition: opacity .6s ease; }  /* fade in only; leaving is instant */
 body.field-out #field { opacity: 1; }  /* stays visible while the dots are sucked into a tab */
 .sculpt { float: right; width: 44%; height: 290px; margin: 0 0 10px 20px; }
 @media (max-width: 600px) { .sculpt { float: none; width: 100%; height: 250px; margin: 0 0 12px; } }
@@ -146,7 +146,6 @@ body.field-out #field { opacity: 1; }  /* stays visible while the dots are sucke
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
-<canvas id="trail" aria-hidden="true"></canvas>
 
 <header class="bar">
   <div class="col">
@@ -378,7 +377,6 @@ function renderDetail(it) {
    slowly drift back into shape. */
 const field = (() => {
   const cv = document.getElementById('field'), ctx = cv.getContext('2d');
-  const tcv = document.getElementById('trail'), tctx = tcv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N = 24000, PUSH = 40;
 
@@ -501,8 +499,7 @@ const field = (() => {
     k = Math.min(devicePixelRatio || 1, 1.5);
     w = innerWidth; h = innerHeight;
     W = Math.round(w * k); H = Math.round(h * k); cv.width = W; cv.height = H;
-    tcv.width = W; tcv.height = H; tctx.setTransform(k, 0, 0, k, 0, 0);
-    for (const c of [cv, tcv]) { c.style.width = w + 'px'; c.style.height = h + 'px'; }  // fixed size: browser-bar changes on scroll can't stretch it
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';  // fixed size: browser-bar changes on scroll can't stretch it
     place();
     img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer); box = [0, 0, W, H];
     fresh = true; target();
@@ -549,56 +546,7 @@ const field = (() => {
     box = nx1 > nx0 ? [nx0, ny0, nx1, ny1] : [0, 0, 0, 0];
   }
 
-  /* ---- The roaming particle: it only ever travels over real dots, so a click or the cursor breaks its path apart.
-     On the flows the dots are consecutive points of one trajectory. On the rings it steps from dot to nearby dot. ---- */
-  const TAIL = 260, SPEED = 2.4, CELL = .07;
-  let head = 0, len = 0, wait = 90, trail = [], cur = 0, dir = [1, 0, 0], grid = null;
-  const resetPath = delay => { head = len = 0; wait = delay; trail = []; grid = null; cur = 0; };
-  const cell = (x, y, z) => (Math.floor(x / CELL) + 64) * 16384 + (Math.floor(y / CELL) + 64) * 128 + Math.floor(z / CELL) + 64;
-  function walk() {
-    if (!grid) { grid = new Map(); for (let i = 0; i < N; i++) { const q = src[i], key = cell(q[0], q[1], q[2]); (grid.get(key) || grid.set(key, []).get(key)).push(i); } }
-    const a = src[cur], goal = [a[0] + dir[0] * .045, a[1] + dir[1] * .045, a[2] + dir[2] * .045];
-    let best = -1, bd = 1e9;
-    for (let r = 1; r <= 3 && best < 0; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let l = -r; l <= r; l++)
-      for (const n of grid.get(cell(goal[0] + i * CELL, goal[1] + j * CELL, goal[2] + l * CELL)) || []) {
-        const q = src[n], ahead = (q[0] - a[0]) * dir[0] + (q[1] - a[1]) * dir[1] + (q[2] - a[2]) * dir[2];
-        if (ahead < .02) continue;
-        const d = (q[0] - goal[0]) ** 2 + (q[1] - goal[1]) ** 2 + (q[2] - goal[2]) ** 2;
-        if (d < bd) { bd = d; best = n; }
-      }
-    if (best < 0) { dir = [-dir[1] + (Math.random() - .5), dir[0] + (Math.random() - .5), Math.random() - .5]; const m = Math.hypot(...dir); dir = dir.map(v => v / m); return; }
-    const b = src[best], step = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], m = Math.hypot(...step) || 1;
-    dir = dir.map((v, i) => v * .65 + step[i] / m * .35); const dm = Math.hypot(...dir) || 1; dir = dir.map(v => v / dm);
-    cur = best;
-  }
-  function stepTracers() {
-    if (wait > 0) { wait--; return; }
-    if (!DEF[ORDER[at]]) {  // maps jump around, so step between neighbouring dots instead
-      walk(); trail.push(cur); if (trail.length > 70) trail.shift();
-    } else {
-      head = (head + SPEED) % N; len = Math.min(TAIL, len + SPEED);
-      const end = Math.floor(head), n = Math.floor(len);
-      trail = Array.from({ length: n }, (_, j) => (end - n + 1 + j + N) % N);
-    }
-  }
-  function drawTracers() {
-    tctx.clearRect(0, 0, w, h);
-    const n = trail.length;
-    if (!n) return;
-    tctx.lineCap = 'round';
-    let prev = null;
-    for (let j = 0; j < n; j++) {
-      const p = P[trail[j]], f = (j + 1) / n;  // f: 0 at the tail, 1 at the head
-      tctx.strokeStyle = tctx.fillStyle = `rgba(70,70,70,${(.1 + .9 * f).toFixed(2)})`;
-      // join neighbours only while they are as close as they are at rest, so a scattered path falls apart into dots
-      const gap = prev ? Math.hypot(p.tx - prev.tx, p.ty - prev.ty) : 0;  // no long straight jumps either
-      if (prev && gap < 24 && Math.hypot(p.x - prev.x, p.y - prev.y) < gap + 3) {
-        tctx.lineWidth = .5 + 2 * f; tctx.beginPath(); tctx.moveTo(prev.x, prev.y); tctx.lineTo(p.x, p.y); tctx.stroke();
-      }
-      prev = p;
-    }
-  }
-  function loop() { step(); draw(); stepTracers(); drawTracers(); raf = requestAnimationFrame(loop); }
+  function loop() { step(); draw(); raf = requestAnimationFrame(loop); }
 
   /* ---- Leaving the page: the dots spiral up into the tab that was chosen ---- */
   function tabPoint(key) {
@@ -609,7 +557,7 @@ const field = (() => {
   function suck() {
     const t0 = performance.now(), from = P.map(p => [p.x, p.y]);
     let to = null;
-    document.body.classList.add('field-out'); tctx.clearRect(0, 0, w, h);
+    document.body.classList.add('field-out');
     const frame = now => {
       if (!to) {
         const h_ = location.hash.slice(1);
@@ -644,7 +592,7 @@ const field = (() => {
   // Clicking the figure morphs it into the next shape
   function morph() {
     at = (at + 1) % ORDER.length; src = build(ORDER[at]);
-    resetPath(110); fresh = true;
+    fresh = true;
     for (const p of P) { p.ox = p.oy = 0; p.vx += (Math.random() - .5) * 5; p.vy += (Math.random() - .5) * 5; }
     if (still) { target(); snap(); draw(); }
   }
@@ -662,7 +610,7 @@ const field = (() => {
     const was = on; on = v;
     if (!on) {
       if (!was) return;  // moving between other pages: nothing to do
-      cancelAnimationFrame(raf); tctx.clearRect(0, 0, w, h); document.body.style.cursor = '';
+      cancelAnimationFrame(raf); document.body.style.cursor = '';
       if (!still && !document.hidden) suck();
       return;
     }
@@ -670,7 +618,7 @@ const field = (() => {
     if (!ready) {  // first appearance: the particles bloom out from the middle of the figure's spot
       fresh = true; target(); ready = true;
       for (const p of P) { const th = Math.random() * 6.2832, rr = Math.random() * sc * .15; p.x = cx + Math.cos(th) * rr; p.y = cy + Math.sin(th) * rr; }
-    } else if (!was && !still) { pour(); resetPath(100); }
+    } else if (!was && !still) { pour(); }
     if (!still && !document.hidden) raf = requestAnimationFrame(loop);
     else { fresh = true; target(); snap(); draw(); }
   }
