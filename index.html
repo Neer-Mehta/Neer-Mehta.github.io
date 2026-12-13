@@ -388,11 +388,10 @@ const field = (() => {
     sprott: [(x, y, z) => [y + 2.07 * x * y + x * z, 1 - 1.79 * x * x + y * z, x - x * x - y * y], [.1, .1, .1], .01, 3],
     dadras: [(x, y, z) => [y - 3 * x + 2.7 * y * z, 1.7 * y - x * z + z, 2 * x * y - 9 * z], [1.1, 2.1, -2], .004, 3],
     fourwing: [(x, y, z) => [.2 * x + y * z, .01 * x - .4 * y - x * z, -z - x * y], [1.3, 0, 0], .02, 4],
-    thomas: [(x, y, z) => [Math.sin(y) - .19 * x, Math.sin(z) - .19 * y, Math.sin(x) - .19 * z], [.1, 0, .2], .04, 5],
     threescroll: [(x, y, z) => [32.48 * (y - x) + .13 * x * z, 45.84 * x - x * z + 14.7 * y, 1.18 * z + x * y - .57 * x * x], [.1, 1, .1], .0006, 20]
   };
   // Pickover's three-dimensional attractor
-  const PICK = { gull: [.955, -1.059, 1.632, -.682], shell: [1.087, 1.54, 2.246, -1.065], twist: [2.449, -.035, 1.284, -1.637] };
+  const PICK = { shell: [1.087, 1.54, 2.246, -1.065], twist: [2.449, -.035, 1.284, -1.637] };
   // Chaotic maps wrapped round a globe instead of a ring
   const GLOBE = {
     orbit: ['dejong', -2, -2, -1.2, 2],
@@ -402,13 +401,11 @@ const field = (() => {
   // Chaotic maps (Clifford and de Jong), drawn on a ring: x goes round the ring, y round the tube
   const RING = {
     ribbons: ['dejong', -1.1287, 2.0469, -2.1334, 1.8702],
-    lace: ['clifford', 1.0179, -1.3428, -.9135, -1.1221],
-    sails: ['dejong', 1.8115, 1.9995, .5716, -1.3337],
-    knot: ['clifford', -1.3206, 1.9955, -.2827, 1.1664]
+    sails: ['dejong', 1.8115, 1.9995, .5716, -1.3337]
   };
   // Each click on the figure moves to the next one
-  const ORDER = ['dadras', 'shell', 'sails', 'threescroll', 'cage', 'knot', 'fourwing', 'twist',
-    'sprott', 'thomas', 'drip', 'ribbons', 'gull', 'orbit', 'aizawa', 'lace'];
+  const ORDER = ['dadras', 'shell', 'sails', 'threescroll', 'cage', 'fourwing', 'twist',
+    'sprott', 'drip', 'ribbons', 'orbit', 'aizawa'];
   function rk4(f, p, h) {
     const k1 = f(p[0], p[1], p[2]), k2 = f(p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]),
       k3 = f(p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]), k4 = f(p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]);
