@@ -394,7 +394,7 @@ const field = (() => {
     drum: [aizawa(11, .6), [.1, 0, 0], .004, 2]
   };
   // Each click on the figure moves to the next one
-  const ORDER = Object.keys(DEF);
+  const ORDER = ['vortex', 'rosette', 'knot'];
   function rk4(f, p, h) {
     const k1 = f(p[0], p[1], p[2]), k2 = f(p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]),
       k3 = f(p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]), k4 = f(p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]);
@@ -409,7 +409,7 @@ const field = (() => {
   }
   const cache = {};
   function build(name) {
-    if (cache[name]) return cache[name];
+    if (cache[name]) return cache[name]; if (['vortex', 'rosette', 'knot'].includes(name)) return cache[name] = Array.from({length: N}, (_, i) => { let x, y, z, a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2; if (name === 'vortex') { const h = Math.random(), r = .12 + .72 * h, t = Math.PI * 2 * (2.2 * h + (i % 9) / 9) + (Math.random() - .5) * .035; x = r * Math.cos(t); y = r * Math.sin(t); z = 1.6 * (h - .5); } else if (name === 'rosette') { const v = .32 * (2 * (i % 11) / 10 - 1) + (Math.random() - .5) * .01, r = .62 + v * Math.cos(a / 2); x = r * Math.cos(a); y = r * Math.sin(a); z = v * Math.sin(a / 2); } else { const r = .58 + .23 * Math.cos(3 * a) + .08 * Math.cos(b); x = r * Math.cos(2 * a); y = r * Math.sin(2 * a); z = .23 * Math.sin(3 * a) + .08 * Math.sin(b); } return [x, y, z]; });
     const [f, start, h, every, jit] = DEF[name], pts = [];
     let p = start.slice();
     for (let i = 0; i < 4000 + N * every; i++) {
@@ -447,10 +447,10 @@ const field = (() => {
   // so the figure stays crisp while the springs only handle what the cursor disturbs.
   function target() {
     cy = pageY - scrollY;
-    const a = ang, t = tilt + (still ? 0 : .09 * Math.sin(time * .006));
+    const a = ang, t = tilt + 0;
     const c = Math.cos(a), s = Math.sin(a), CT = Math.cos(t), ST = Math.sin(t);
     for (let i = 0; i < N; i++) {
-      const q = src[i], p = P[i], yp = q[0] * s + q[1] * c, d = yp * CT - q[2] * ST, f = sc * FOCAL / (FOCAL + d);
+      const base = src[i], wave = 0, q = [base[0] + wave * base[1], base[1] - wave * base[0], base[2] + 0], p = P[i], yp = q[0] * s + q[1] * c, d = yp * CT - q[2] * ST, f = sc * FOCAL / (FOCAL + d);
       const bx = cx + (q[0] * c - q[1] * s) * f, by = cy - (q[2] * CT + yp * ST) * f;
       if (!fresh) { p.x += bx - p.bx; p.y += by - p.by; }
       p.bx = bx; p.by = by; p.tx = bx + p.ox; p.ty = by + p.oy; p.d = d;
@@ -470,15 +470,15 @@ const field = (() => {
     if (still || !on) draw();
   }
   function step() {
-    time++; ang += .0022; target();
-    const sx = mx - pmx, sy = my - pmy; pmx = mx; pmy = my;
+    time++;  target();
+    const sx = Math.max(-12, Math.min(12, mx - pmx)), sy = Math.max(-12, Math.min(12, my - pmy)); pmx = mx; pmy = my;
     const spd = Math.min(40, Math.hypot(sx, sy));
     for (const p of P) {
       p.vx += (p.tx - p.x) * p.k; p.vy += (p.ty - p.y) * p.k;
       const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
       if (d2 < PUSH * PUSH) {
         const d = Math.sqrt(d2) || 1, f = (1 - d / PUSH) * (.4 + spd * .08);
-        const fx = dx / d * f + sx * .045 * (1 - d / PUSH), fy = dy / d * f + sy * .045 * (1 - d / PUSH);
+        const fx = (dx - .7 * dy) / d * f + sx * .045 * (1 - d / PUSH), fy = (dy + .7 * dx) / d * f + sy * .045 * (1 - d / PUSH);
         p.vx += fx; p.vy += fy; p.ox += fx * 2.2; p.oy += fy * 2.2;
       }
       p.ox *= .996; p.oy *= .996;
