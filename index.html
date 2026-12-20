@@ -409,6 +409,7 @@ const field = (() => {
   }
   const cache = {};
   function build(name) {
+    if (name === 'vortex') { if (cache[name]) return cache[name]; return cache[name] = Array.from({ length: N }, (_, i) => { const a = Math.random() * Math.PI * 2; if (i % 3 === 0) { const z = .32 * (2 * Math.random() - 1), r = Math.sqrt(.32 * .32 - z * z); return [r * Math.cos(a), r * Math.sin(a), z]; } const r = .4 + .53 * Math.sqrt(Math.random()), z = (Math.random() - .5) * .08; return [r * Math.cos(a), r * Math.sin(a), z]; }); }
     if (cache[name]) return cache[name]; if (['vortex', 'rosette', 'knot'].includes(name)) return cache[name] = Array.from({length: N}, (_, i) => { let x, y, z, a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2; if (name === 'vortex') { const h = Math.random(), r = .12 + .72 * h, t = Math.PI * 2 * (2.2 * h + (i % 9) / 9) + (Math.random() - .5) * .035; x = r * Math.cos(t); y = r * Math.sin(t); z = 1.6 * (h - .5); } else if (name === 'rosette') { const v = .32 * (2 * (i % 11) / 10 - 1) + (Math.random() - .5) * .01, r = .62 + v * Math.cos(a / 2); x = r * Math.cos(a); y = r * Math.sin(a); z = v * Math.sin(a / 2); } else { const r = .58 + .23 * Math.cos(3 * a) + .08 * Math.cos(b); x = r * Math.cos(2 * a); y = r * Math.sin(2 * a); z = .23 * Math.sin(3 * a) + .08 * Math.sin(b); } return [x, y, z]; });
     const [f, start, h, every, jit] = DEF[name], pts = [];
     let p = start.slice();
@@ -479,7 +480,7 @@ const field = (() => {
       if (d2 < PUSH * PUSH) {
         const d = Math.sqrt(d2) || 1, f = (1 - d / PUSH) * (.4 + spd * .08);
         const fx = (dx - .7 * dy) / d * f + sx * .045 * (1 - d / PUSH), fy = (dy + .7 * dx) / d * f + sy * .045 * (1 - d / PUSH);
-        p.vx += fx; p.vy += fy; p.ox += fx * 2.2; p.oy += fy * 2.2;
+      p.vx += fx * .12; p.vy += fy * .12;
       }
       p.ox *= .996; p.oy *= .996;
       const om = Math.hypot(p.ox, p.oy); if (om > 70) { p.ox *= 70 / om; p.oy *= 70 / om; }
